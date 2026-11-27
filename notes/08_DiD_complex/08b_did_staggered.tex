@@ -352,15 +352,15 @@ Year & State & Treat & Post & Year & State & Treat & Post & Year & State & Treat
 
 \begin{frame}{Nine \(2 \times 2\)'s from three timing groups}
 \protect\phantomsection\label{nine-2-times-2s-from-three-timing-groups}
-Groups \(a\) (treated 1980), \(b\) (1983), \(c\) (1986), and a
+Groups \(k\) (treated 1980), \(l\) (1983), \(m\) (1986), and a
 never-treated group \(U\):
 
 \begin{center}\small
 \begin{tabular}{ccc}
 \toprule
-$a$ vs $b$ & \textbf{\emph{b} vs \emph{a}} & \textbf{\emph{c} vs \emph{a}} \\
-$a$ vs $c$ & $b$ vs $c$ & \textbf{\emph{c} vs \emph{b}} \\
-$a$ vs $U$ & $b$ vs $U$ & $c$ vs $U$ \\
+$k$ vs $l$ & \textbf{\emph{l} vs \emph{k}} & \textbf{\emph{m} vs \emph{k}} \\
+$k$ vs $m$ & $l$ vs $m$ & \textbf{\emph{m} vs \emph{l}} \\
+$k$ vs $U$ & $l$ vs $U$ & $m$ vs $U$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -372,13 +372,17 @@ Each entry is ``treated group vs its control''.
 \item
   \textbf{Against \(U\)} (bottom row): never-treated control. Fine.
 \item
-  \textbf{Earlier vs later} (\(a\) vs \(b\), \(a\) vs \(c\), \(b\) vs
-  \(c\)): the control is \textbf{not yet treated} during the window.
+  \textbf{Earlier vs later} (\(k\) vs \(l\), \(k\) vs \(m\), \(l\) vs
+  \(m\)): the control is \textbf{not yet treated} during the window.
   Fine.
 \item
-  \textbf{Later vs earlier}, in bold (\(b\) vs \(a\), \(c\) vs \(a\),
-  \(c\) vs \(b\)): the control was \textbf{already treated}. Three of
-  the nine. Nobody chose them; OLS did.
+  \textbf{Later vs earlier}, in bold (\(l\) vs \(k\), \(m\) vs \(k\),
+  \(m\) vs \(l\)): the control was \textbf{already treated}. Three of
+  the nine.
+\item
+  Why does OLS use them? To TWFE, a control is any group whose \(D\) is
+  \textbf{not changing} while another group's \(D\) changes. An
+  already-treated group's \(D\) is not changing.
 \end{itemize}
 \end{frame}
 
@@ -610,38 +614,39 @@ $l$ vs $k$ & already treated & $s_{lk} = n_k\, n_l\; \bar D_l\,(\bar D_k - \bar 
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Where the weight comes from: one \(2 \times 2\) is one
-regression}
-\protect\phantomsection\label{where-the-weight-comes-from-one-2-times-2-is-one-regression}
+\begin{frame}{Where the weight comes from: against the never-treated
+group}
+\protect\phantomsection\label{where-the-weight-comes-from-against-the-never-treated-group}
+With only \(k\) and \(U\), \(D_{it} = G_i \times P_t\): in group \(k\),
+times after \(k\)'s date. A \(0/1\) variable with mean \(p\) has
+variance \(p(1-p)\), so the treatment variance is a \textbf{product} of
+two such terms.
+
+\begin{center}\small
+\begin{tabular}{lcc}
+\toprule
+ & $k$ vs $U$ & $l$ vs $U$ \\
+\midrule
+Control & never treated & never treated \\
+Window & $pre(k)$ and $post(k)$ & $pre(l)$ and $post(l)$ \\
+Window's share of the panel & $1$ & $1$ \\
+Group that switches on & $k$ & $l$ \\
+Share of the window it is treated, $p$ & $\bar D_k$ & $\bar D_l$ \\[2pt]
+Treatment variance & $n_{kU}(1 - n_{kU}) \times p(1-p)$ & $n_{lU}(1 - n_{lU}) \times p(1-p)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
 \begin{itemize}
 \tightlist
 \item
-  Keep only groups \(k\) and \(U\). TWFE on that subsample \textbf{is}
-  \(\hat\delta^{2\times2}_{kU}\).
-\item
-  The full regression pools all such subsamples. OLS weights each by its
-  size, squared, times the variance of its demeaned treatment: \[
-  s_{kU} = \frac{(n_k + n_U)^2\; \hat V^D_{kU}}{\widehat{\text{Var}}(\tilde D)} .
+  The weights, with \(n_{kU} = n_k/(n_k + n_U)\) and \(n_{lU}\)
+  likewise: \[
+  s_{kU} = \frac{\big[(n_k + n_U) \times 1\big]^2\, \hat V^{D}_{kU}}{\widehat{\text{Var}}(\tilde D)} = \frac{n_k n_U\, \bar D_k(1 - \bar D_k)}{\widehat{\text{Var}}(\tilde D)}, \qquad s_{lU} = \frac{n_l n_U\, \bar D_l(1 - \bar D_l)}{\widehat{\text{Var}}(\tilde D)} .
   \]
 \item
-  In the subsample, \(D_{it} = G_i \times P_t\), with \(G_i = 1\) for
-  units in \(k\) and \(P_t = 1\) in \(post(k)\).
-
-  \begin{itemize}
-  \tightlist
-  \item
-    \(G_i\) has mean \(n_{kU} = n_k/(n_k + n_U)\). \(P_t\) has mean
-    \(\bar D_k\).
-  \end{itemize}
-\item
-  Demean by unit and by period: \[
-  \tilde D_{it} = G_iP_t - G_i\bar D_k - n_{kU}P_t + n_{kU}\bar D_k = (G_i - n_{kU})(P_t - \bar D_k).
-  \]
-\item
-  A \(0/1\) variable with mean \(p\) has variance \(p(1-p)\). Here there
-  are two of them: \[
-  \hat V^D_{kU} = n_{kU}(1 - n_{kU}) \times \bar D_k(1 - \bar D_k), \qquad (n_k + n_U)^2\, n_{kU}(1 - n_{kU}) = n_k n_U .
-  \]
+  New Jersey and New York, 1990--95: \(p = \tfrac46\) and \(\tfrac36\),
+  so \(p(1-p) = 0.222\) and \(0.250\).
 \end{itemize}
 \end{frame}
 
@@ -689,6 +694,9 @@ $\bar D(1 - \bar D)$ & 0.22 & \textbf{0.25} \\
 
 \begin{frame}{Timing pairs: the same variance, inside a shorter window}
 \protect\phantomsection\label{timing-pairs-the-same-variance-inside-a-shorter-window}
+The same table for a timing pair. The window is now \textbf{part} of the
+panel, and \(n_{kl} = n_k/(n_k + n_l)\).
+
 \begin{center}\small
 \begin{tabular}{lcc}
 \toprule
@@ -710,35 +718,6 @@ Treatment variance & $n_{kl}(1 - n_{kl}) \times p(1-p)$ & $n_{kl}(1 - n_{kl}) \t
   The subsample's size now has a time dimension as well: \[
   s_{kl} = \frac{\big[(n_k + n_l)(1 - \bar D_l)\big]^2\, \hat V^{D}_{kl}}{\widehat{\text{Var}}(\tilde D)}, \qquad s_{lk} = \frac{\big[(n_k + n_l)\,\bar D_k\big]^2\, \hat V^{D}_{lk}}{\widehat{\text{Var}}(\tilde D)} .
   \]
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Against the never-treated group: the same table}
-\protect\phantomsection\label{against-the-never-treated-group-the-same-table}
-\begin{center}\small
-\begin{tabular}{lcc}
-\toprule
- & $k$ vs $U$ & $l$ vs $U$ \\
-\midrule
-Control & never treated & never treated \\
-Window & $pre(k)$ and $post(k)$ & $pre(l)$ and $post(l)$ \\
-Window's share of the panel & $1$ & $1$ \\
-Group that switches on & $k$ & $l$ \\
-Share of the window it is treated, $p$ & $\bar D_k$ & $\bar D_l$ \\[2pt]
-Treatment variance & $n_{kU}(1 - n_{kU}) \times p(1-p)$ & $n_{lU}(1 - n_{lU}) \times p(1-p)$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{itemize}
-\tightlist
-\item
-  The weights, with \(n_{lU} = n_l/(n_l + n_U)\): \[
-  s_{kU} = \frac{\big[(n_k + n_U) \times 1\big]^2\, \hat V^{D}_{kU}}{\widehat{\text{Var}}(\tilde D)} = \frac{n_k n_U\, \bar D_k(1 - \bar D_k)}{\widehat{\text{Var}}(\tilde D)}, \qquad s_{lU} = \frac{n_l n_U\, \bar D_l(1 - \bar D_l)}{\widehat{\text{Var}}(\tilde D)} .
-  \]
-\item
-  New Jersey and New York, 1990--95: \(p = \tfrac46\) and \(\tfrac36\),
-  so \(p(1-p) = 0.222\) and \(0.250\).
 \end{itemize}
 \end{frame}
 
@@ -1060,6 +1039,30 @@ Later treated vs earlier control (forbidden) & $0.03$ & $0.070$ \\
 \end{itemize}
 \end{frame}
 
+\begin{frame}{A map of who is compared with whom}
+\protect\phantomsection\label{a-map-of-who-is-compared-with-whom}
+\begin{center}
+\includegraphics[width=0.56\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-forbidden-1.pdf}
+\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  Rows are groups, columns are periods. \textbf{Grey}: treated. White:
+  untreated.
+\item
+  A box is an average that enters the estimate, with its sign.
+  \textbf{Red}: the group whose effect is measured. \textbf{Blue}: its
+  control.
+\item
+  Here: the forbidden \(2 \times 2\). Every blue box is grey, so the
+  control is \textbf{already treated}.
+\item
+  The rest of the lecture redraws this map for each estimator, with one
+  target: \textbf{cohort 5 in period 6}.
+\end{itemize}
+\end{frame}
+
 \begin{frame}{What TWFE computes, in one slide}
 \protect\phantomsection\label{what-twfe-computes-in-one-slide}
 \begin{itemize}
@@ -1154,6 +1157,30 @@ Cohort & 1991 (baseline) & 1995 & Role \\
 \end{itemize}
 \end{frame}
 
+\begin{frame}{Callaway and Sant'Anna on the map: \(\text{ATT}(5, 6)\)}
+\protect\phantomsection\label{callaway-and-santanna-on-the-map-textatt5-6}
+\begin{center}
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-cs-1.pdf}
+\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  Four averages: cohort 5 and its control, in period 6 and in the
+  baseline period \(4 = g - 1\).
+\item
+  Left: the never-treated group only. Right: every group still untreated
+  in period 6, so cohort 7 joins.
+\item
+  Cohort 7 leaves the control once it is treated. It helps with
+  \(\text{ATT}(5, 6)\), not with \(\text{ATT}(5, 7)\).
+\item
+  No blue box is ever grey. Cohort 3 is not used.
+\end{itemize}
+
+\label{map-cs}
+\end{frame}
+
 \begin{frame}{With covariates, and the assumptions}
 \protect\phantomsection\label{with-covariates-and-the-assumptions}
 Each \(2 \times 2\) becomes one of 8a's estimators: IPW, outcome
@@ -1181,7 +1208,7 @@ The score is re-estimated for every cohort (\(\hat p_g\)), because the
 pool of untreated controls shrinks.
 \end{frame}
 
-\begin{frame}{Aggregation: the weights are yours}
+\begin{frame}[fragile]{Aggregation: the weights are yours}
 \protect\phantomsection\label{aggregation-the-weights-are-yours}
 Once you have the group-time ATTs, any non-negative average of them is a
 valid parameter:
@@ -1207,6 +1234,11 @@ Calendar $\theta(t)$ & cohorts treated by $t$ & effect in a given year \\
 \item
   Here the weights are written down \textbf{before} estimation and have
   a meaning.
+\item
+  Inference: cluster where treatment is assigned. \texttt{did} and
+  \texttt{csdid} use a bootstrap and give one band for the
+  \textbf{whole} event-study path rather than point by point (the
+  default in \texttt{csdid} 2.0).
 \end{itemize}
 \end{frame}
 
@@ -1309,9 +1341,9 @@ Group ATT: mean of ATT($g$) & $56.00$ & $56$ & $63.5$ \\
   TWFE said \(-6.69\). Same data, same assumptions; the only change is
   which comparisons are allowed.
 \item
-  Stata:
-  \texttt{csdid2\ y,\ ivar(id)\ time(year)\ gvar(treat\_date)\ notyet\ method(stdipw)\ long2}.
-  R: \texttt{did::att\_gt}.
+  Stata (\texttt{csdid} 2.0):
+  \texttt{csdid\ y,\ ivar(id)\ time(year)\ gvar(treat\_date)}.
+  Not-yet-treated controls are the default. R: \texttt{did::att\_gt}.
 \end{itemize}
 \end{frame}
 
@@ -1453,35 +1485,74 @@ treatment'', three things must hold:
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Contamination: what each coefficient really contains}
-\protect\phantomsection\label{contamination-what-each-coefficient-really-contains}
-Sun and Abraham (2021) write each \(\hat\mu_\ell\) in terms of
-cohort-specific effects \(\text{CATT}_{e,\ell}\), which is Section 2's
-\(\text{ATT}(g, g + \ell)\) with \(e = g\):
+\begin{frame}{A two-cohort example: six averages, six parameters}
+\protect\phantomsection\label{a-two-cohort-example-six-averages-six-parameters}
+Three periods (\(t = 0, 1, 2\)). Cohort 1 is treated in period 1, cohort
+2 in period 2. With no never-treated group, \textbf{two} relative
+periods must be left out: \(\ell = -1\), the usual baseline, and here
+\(\ell = +1\). Dummies for \(\ell \in \{-2, 0\}\) remain. The regression
+says each cohort-period average is:
 
-\[
-\hat\mu_\ell = \underbrace{\sum_e w^{\ell}_{e,\ell}\,\text{CATT}_{e,\ell}}_{\text{own period: sum to } 1} +
-\underbrace{\sum_{\ell' \ne \ell}\sum_e w^{\ell}_{e,\ell'}\,\text{CATT}_{e,\ell'}}_{\text{other included periods: sum to } 0} +
-\underbrace{\sum_{\ell' \in \text{excl}}\sum_e w^{\ell}_{e,\ell'}\,\text{CATT}_{e,\ell'}}_{\text{excluded periods: sum to } -1}.
-\]
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+ & $t = 0$ & $t = 1$ & $t = 2$ \\
+\midrule
+Cohort 1 & $\alpha_1 + \lambda_0$ & $\alpha_1 + \lambda_1 + \mu_0$ & $\alpha_1 + \lambda_2$ \\
+ & {\footnotesize $\ell = -1$, baseline} & {\footnotesize $\ell = 0$} & {\footnotesize $\ell = +1$, left out} \\[3pt]
+Cohort 2 & $\alpha_2 + \lambda_0 + \mu_{-2}$ & $\alpha_2 + \lambda_1$ & $\alpha_2 + \lambda_2 + \mu_0$ \\
+ & {\footnotesize $\ell = -2$} & {\footnotesize $\ell = -1$, baseline} & {\footnotesize $\ell = 0$} \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \begin{itemize}
 \tightlist
 \item
-  Weights that sum to zero must contain negatives: the coefficient for
-  \(\ell = -2\) can contain effects from \(\ell = +5\).
+  Six averages \(\bar y_{e,t}\) and six free parameters (set
+  \(\lambda_0 = 0\)). The regression fits every average
+  \textbf{exactly}.
 \item
-  \textbf{Contamination}: the same disease as in any regression with
-  several treatment dummies (Goldsmith-Pinkham, Hull and Kolesár 2024).
+  So \(\hat\mu_{-2}\) can be solved for by hand, and we can see which
+  averages it uses.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The two-cohort example}
-\protect\phantomsection\label{the-two-cohort-example}
-Three periods (\(t = 0, 1, 2\)). Cohort 1 is treated in period 1, cohort
-2 in period 2. With no never-treated group, \textbf{two} relative
-periods must be left out: \(\ell = -1\), the usual baseline, and here
-\(\ell = +1\). Dummies for \(\ell \in \{-2, 0\}\) remain. Then \[
+\begin{frame}{Solving for \(\hat\mu_{-2}\)}
+\protect\phantomsection\label{solving-for-hatmu_-2}
+\begin{itemize}
+\tightlist
+\item
+  Cohort 2's row: its change back from the baseline, corrected for the
+  time effect. \[
+  \hat\mu_{-2} = (\bar y_{2,0} - \bar y_{2,1}) + (\hat\lambda_1 - \hat\lambda_0).
+  \]
+\item
+  A clean design takes \(\hat\lambda_1 - \hat\lambda_0\) from a group
+  untreated in both periods. Here there is none. Cohort 1's row gives it
+  only together with \(\hat\mu_0\): \[
+  \hat\lambda_1 - \hat\lambda_0 = (\bar y_{1,1} - \bar y_{1,0}) - \hat\mu_0 .
+  \]
+\item
+  And \(\hat\mu_0\) needs the time effect to period 2, which only cohort
+  1's \textbf{left-out} period supplies: \[
+  \hat\mu_0 = \tfrac12\big[(\bar y_{1,1} - \bar y_{1,0}) + (\bar y_{2,2} - \bar y_{2,1}) - (\bar y_{1,2} - \bar y_{1,0})\big].
+  \]
+\item
+  Substitute: \[
+  \hat\mu_{-2} = (\bar y_{2,0} - \bar y_{2,1}) + \tfrac12(\bar y_{1,1} - \bar y_{1,0}) - \tfrac12(\bar y_{2,2} - \bar y_{2,1}) + \tfrac12(\bar y_{1,2} - \bar y_{1,0}).
+  \]
+\end{itemize}
+\end{frame}
+
+\begin{frame}{The two-cohort example: what is inside \(\hat\mu_{-2}\)}
+\protect\phantomsection\label{the-two-cohort-example-what-is-inside-hatmu_-2}
+Write each average as an untreated outcome plus an effect:
+\(\bar y_{e,t} = \bar Y^0_{e,t} + \text{CATT}_{e,\,t-e}\). Here
+\(\text{CATT}_{e,\ell}\) is the effect on cohort \(e\), \(\ell\) periods
+after treatment: Section 2's \(\text{ATT}(g, g + \ell)\) with \(e = g\).
+Under parallel trends the \(Y^0\) parts of the four changes cancel,
+leaving \[
 \hat\mu_{-2} = \underbrace{\text{CATT}_{2,-2}}_{\text{own}} + \underbrace{\tfrac12\text{CATT}_{1,0} - \tfrac12\text{CATT}_{2,0}}_{\text{other included}} + \underbrace{\tfrac12\text{CATT}_{1,1} - \text{CATT}_{1,-1} - \tfrac12\text{CATT}_{2,-1}}_{\text{excluded}}.
 \]
 
@@ -1522,6 +1593,32 @@ periods must be left out: \(\ell = -1\), the usual baseline, and here
   Binning distant lags into the reference group does it too.
 \item
   With heterogeneous profiles the middle term survives as well.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Contamination: the general result}
+\protect\phantomsection\label{contamination-the-general-result}
+Sun and Abraham (2021) show that every TWFE event-study coefficient has
+the same three parts:
+
+\[
+\hat\mu_\ell = \underbrace{\sum_e w^{\ell}_{e,\ell}\,\text{CATT}_{e,\ell}}_{\text{own period: sum to } 1} +
+\underbrace{\sum_{\ell' \ne \ell}\sum_e w^{\ell}_{e,\ell'}\,\text{CATT}_{e,\ell'}}_{\text{other included periods: sum to } 0} +
+\underbrace{\sum_{\ell' \in \text{excl}}\sum_e w^{\ell}_{e,\ell'}\,\text{CATT}_{e,\ell'}}_{\text{excluded periods: sum to } -1}.
+\]
+
+\begin{itemize}
+\tightlist
+\item
+  Check it on the example: own \(1\); other included
+  \(\tfrac12 - \tfrac12 = 0\); excluded
+  \(\tfrac12 - 1 - \tfrac12 = -1\).
+\item
+  Weights that sum to zero must contain negatives: the coefficient for
+  \(\ell = -2\) can contain effects from \(\ell = +5\).
+\item
+  \textbf{Contamination}: the same disease as in any regression with
+  several treatment dummies (Goldsmith-Pinkham, Hull and Kolesár 2024).
 \end{itemize}
 \end{frame}
 
@@ -1590,6 +1687,31 @@ periods must be left out: \(\ell = -1\), the usual baseline, and here
 \end{itemize}
 \end{frame}
 
+\begin{frame}{Sun and Abraham on the map: \(\text{CATT}_{5,1}\)}
+\protect\phantomsection\label{sun-and-abraham-on-the-map-textcatt_51}
+\begin{center}
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-sa-1.pdf}
+\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  Cohort 5 one period after treatment (\(\ell = 1\)) is period 6. The
+  baseline \(\ell = -1\) is period 4.
+\item
+  Left: the same four averages as CS with never-treated controls. In a
+  balanced panel without covariates, the same number.
+\item
+  Cohort 7 is still untreated in period 6, and SA leaves it out all the
+  same.
+\item
+  Right: with no never-treated group, the last cohort is the control.
+  Its own effect, and anything in periods 7 and 8, cannot be estimated.
+\end{itemize}
+
+\label{map-sa}
+\end{frame}
+
 \section{4. de Chaisemartin and
 D'Haultfoeuille}\label{de-chaisemartin-and-dhaultfoeuille}
 
@@ -1616,6 +1738,37 @@ D'Haultfoeuille}\label{de-chaisemartin-and-dhaultfoeuille}
   Bacon's weights are all positive and dCDH's are not. Both are right:
   Bacon weights \(2 \times 2\) \emph{comparisons}; dCDH weight
   \emph{treatment effects}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Negative weights in the Baker data}
+\protect\phantomsection\label{negative-weights-in-the-baker-data}
+Each treated firm-year gets the weight
+\(w_{it} = \tilde D_{it} \big/ \sum_{D_{it} = 1}\tilde D_{it}\), with
+\(\tilde D\) the demeaned treatment of Section 1. The weights sum to
+\(1\).
+
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+Cohort & 1986 & 1992 & 1998 & 2004 \\
+\midrule
+Treated firm-years with $w_{it} < 0$ & 50\% & 33\% & 0\% & 0\% \\
+Negative from & 1998 & 2004 & -- & -- \\
+Mean true effect & 125 & 76 & 39 & 14 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  \(30\) percent of treated firm-years have a negative weight: the
+  \textbf{early cohorts, late in the panel}, where effects are largest.
+\item
+  \(\sum w_{it}\tau_{it}\) with the true effects: \(49.7\) from positive
+  weights and \(-56.4\) from negative ones. Total \(-6.69\): the TWFE
+  coefficient.
 \end{itemize}
 \end{frame}
 
@@ -1652,6 +1805,33 @@ At each date, average two kinds of \(2 \times 2\):
 \end{itemize}
 \end{frame}
 
+\begin{frame}{de Chaisemartin and D'Haultfoeuille on the map:
+\(\text{DID}_M\)}
+\protect\phantomsection\label{de-chaisemartin-and-dhaultfoeuille-on-the-map-textdid_m}
+\begin{center}
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-dcdh-1.pdf}
+\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  Only \textbf{two adjacent periods} are compared: \(t - 1\) and \(t\).
+\item
+  Left: cohort 5 against the groups untreated in both periods. This is
+  the effect \textbf{in the period of the switch}. \(\text{DID}_M\) has
+  no estimate for cohort 5 in period 6.
+\item
+  Right: group A leaves treatment. Its control, group B, is treated in
+  \textbf{both} periods, which is valid only if B's effect does not
+  change between them.
+\item
+  The signs flip: a fall in A's outcome, relative to B, is a positive
+  effect of treatment.
+\end{itemize}
+
+\label{map-dcdh}
+\end{frame}
+
 \section{5. Imputation}\label{imputation}
 
 \begin{frame}{Borusyak, Jaravel and Spiess (2024)}
@@ -1686,6 +1866,31 @@ At each date, average two kinds of \(2 \times 2\):
 \end{itemize}
 \end{frame}
 
+\begin{frame}{Imputation on the map}
+\protect\phantomsection\label{imputation-on-the-map}
+\begin{center}
+\includegraphics[width=0.56\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-bjs-1.pdf}
+\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  One red box: the treated observation. Its \(\hat Y^0\) is cohort 5's
+  unit effect plus period 6's year effect.
+\item
+  \textbf{Every white square} is used to fit those effects: the blue
+  boxes.
+\item
+  Cohort 5's level comes from \textbf{all} its untreated periods, 1 to
+  4, not from period 4 alone. Period 6's effect comes from the groups
+  untreated in period 6.
+\item
+  No grey square is boxed in blue.
+\end{itemize}
+
+\label{map-bjs}
+\end{frame}
+
 \begin{frame}{Imputation on the Baker data, by hand}
 \protect\phantomsection\label{imputation-on-the-baker-data-by-hand}
 \begin{itemize}
@@ -1718,14 +1923,15 @@ At each date, average two kinds of \(2 \times 2\):
 \begin{frame}{Four estimators side by side}
 \protect\phantomsection\label{four-estimators-side-by-side}
 \begin{center}\scriptsize
-\begin{tabular}{lllll}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lllllc}
 \toprule
- & Controls & Baseline & Parallel trends needed & Treatment \\
+ & Controls & Baseline & Parallel trends needed & Treatment & Map slide \\
 \midrule
-CS & never or not-yet-treated & $g - 1$ & from $g - 1$ to $t$ & absorbing \\
-SA & never or last-treated & $\ell = -1$ & cohort vs. that control & absorbing \\
-dCDH & same status at $t-1$ and $t$ & $t - 1$ & one period at a time & can switch; no carryover \\
-BJS & all untreated observations & all pre-periods & every period, every unit & absorbing \\
+CS & never or not-yet-treated & $g - 1$ & from $g - 1$ to $t$ & absorbing & \pageref{map-cs} \\
+SA & never or last-treated & $\ell = -1$ & cohort vs. that control & absorbing & \pageref{map-sa} \\
+dCDH & same status at $t-1$ and $t$ & $t - 1$ & one period at a time & can switch; no carryover & \pageref{map-dcdh} \\
+BJS & all untreated observations & all pre-periods & every period, every unit & absorbing & \pageref{map-bjs} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1803,7 +2009,7 @@ In a staggered design, report:
 \hat\delta_{-3} = (\bar Y_T^{\,-3} - \bar Y_T^{\,-1}) - (\bar Y_C^{\,-3} - \bar Y_C^{\,-1}).
 \] \textbf{Short gap}: every period against \textbf{the one before it}.
 Some packages do this by default. \[
-\hat\delta_{-3} = (\bar Y_T^{\,-3} - \bar Y_T^{\,-2}) - (\bar Y_C^{\,-3} - \bar Y_C^{\,-2}).
+\hat\delta_{-3} = (\bar Y_T^{\,-3} - \bar Y_T^{\,-4}) - (\bar Y_C^{\,-3} - \bar Y_C^{\,-4}).
 \]
 
 \begin{itemize}
@@ -1815,6 +2021,26 @@ Some packages do this by default. \[
 \end{itemize}
 \end{frame}
 
+\begin{frame}{The two pre-period coefficients on the map}
+\protect\phantomsection\label{the-two-pre-period-coefficients-on-the-map}
+\begin{center}
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-roth-1.pdf}
+\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  Target: cohort 5 in period 2, so \(\ell = -3\), against the
+  never-treated group.
+\item
+  Long: against the baseline, period 4. Short: against the period
+  before, period 1.
+\item
+  After treatment, both use period 4, as on the Callaway and Sant'Anna
+  map. They differ \textbf{only before treatment}.
+\end{itemize}
+\end{frame}
+
 \begin{frame}{The same data, both ways}
 \protect\phantomsection\label{the-same-data-both-ways}
 \begin{center}\small
@@ -1822,8 +2048,8 @@ Some packages do this by default. \[
 \toprule
 $\ell$ & $-5$ & $-4$ & $-3$ & $-2$ & $-1$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ \\
 \midrule
-Long difference & -1.2 & -0.9 & -0.6 & -0.3 & 0.0 & 3.3 & 3.6 & 3.9 & 4.2 & 4.5 & 4.8 \\
-Short gap & -- & 0.3 & 0.3 & 0.3 & 0.3 & 3.3 & 0.3 & 0.3 & 0.3 & 0.3 & 0.3 \\
+Long differences & -2.0 & -1.5 & -1.0 & -0.5 & 0.0 & 0.5 & 1.0 & 1.5 & 2.0 & 2.5 & 3.0 \\
+Short gaps before treatment & -- & 0.5 & 0.5 & 0.5 & 0.5 & 0.5 & 1.0 & 1.5 & 2.0 & 2.5 & 3.0 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1831,14 +2057,15 @@ Short gap & -- & 0.3 & 0.3 & 0.3 & 0.3 & 3.3 & 0.3 & 0.3 & 0.3 & 0.3 & 0.3 \\
 \begin{itemize}
 \tightlist
 \item
-  Noise-free: the treated group trends \(0.3\) a year faster than
-  controls throughout, plus an effect of \(3\) at \(\ell = 0\).
+  No noise. The treated group trends \(0.5\) a period faster than the
+  controls throughout. \textbf{The true effect is zero.}
 \item
-  \textbf{Long:} pre-period coefficients slope up to zero, then keep
-  climbing. The trend is visible.
+  \textbf{Long:} a straight line through the baseline that carries on
+  after treatment. The trend is visible.
 \item
-  \textbf{Short:} a flat \(0.3\) with one spike. The trend looks like a
-  small constant, easy to read as ``no pre-trend''.
+  \textbf{Short before:} a flat \(0.5\), easy to read as ``no
+  pre-trend''. Then the same post-period numbers look like an effect
+  that starts at treatment and grows.
 \item
   The tell: a coefficient \textbf{with a confidence interval} at
   \(\ell = -1\) means short gaps.
@@ -1851,10 +2078,10 @@ Short gap & -- & 0.3 & 0.3 & 0.3 & 0.3 & 3.3 & 0.3 & 0.3 & 0.3 & 0.3 & 0.3 \\
 \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/roth-panels-1.pdf}
 \end{center}
 
-\src{Simulated, after Roth (2024) and Cunningham (2025), Figure 10.12: one treated and one control group; the treated group trends $0.5$ a period faster, and the true effect is zero.}
+\src{Simulated, after Roth (2024) and Cunningham (2025), Figure 10.12. The design of the previous slide, with noise and more periods: the treated group trends $0.5$ a period faster, and the true effect is zero.}
 \end{frame}
 
-\begin{frame}{Reading Roth's picture}
+\begin{frame}[fragile]{Reading Roth's picture}
 \protect\phantomsection\label{reading-roths-picture}
 \begin{itemize}
 \tightlist
@@ -1863,7 +2090,8 @@ Short gap & -- & 0.3 & 0.3 & 0.3 & 0.3 & 3.3 & 0.3 & 0.3 & 0.3 & 0.3 & 0.3 \\
   through the baseline, and it carries on after treatment: the
   ``effects'' are the trend.
 \item
-  \textbf{(b) CS} with its default base period, and the older
+  \textbf{(b) CS} with a varying base period (the default in R's
+  \texttt{did} and in \texttt{csdid} before version 2.0), and the older
   \textbf{dCDH} command: short gaps before treatment. The same trend
   becomes a flat row of small bumps at \(0.5\). Post-treatment
   coefficients are the same as TWFE's.
@@ -1909,7 +2137,9 @@ Short gap & -- & 0.3 & 0.3 & 0.3 & 0.3 & 3.3 & 0.3 & 0.3 & 0.3 & 0.3 & 0.3 \\
   \begin{itemize}
   \tightlist
   \item
-    Stata: \texttt{csdid\ ...\ long2} (the default in \texttt{csdid2});
+    Stata: \texttt{csdid} 2.0 reports long differences by default,
+    \texttt{base\_period(universal)}. Before 2.0 the default was short
+    gaps: add \texttt{long2};
   \item
     R: \texttt{did::att\_gt(...,\ base\_period\ =\ "universal")};
   \item
@@ -2105,26 +2335,14 @@ ATE, average person: $\tfrac{1}{10}(8 \times 0.50 - 2 \times 1.00)$ & & $0.20$ \
 \item
   Weighting municipal data by population recovers the per-person number;
   not weighting answers for the average municipality.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Step 1: when the two averages diverge}
-\protect\phantomsection\label{step-1-when-the-two-averages-diverge}
-\begin{center}
-\includegraphics[width=0.84\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/texas-1.pdf}
-\end{center}
-
-\src{Simulated, after Cunningham (2025), Figure 10.16: the people with the largest effects live in the five big urban counties.}
-
-\begin{itemize}
-\tightlist
 \item
-  They diverge when effects are \textbf{heterogeneous} and people
-  \textbf{sort} on them (Solon, Haider and Wooldridge 2015). Per person:
-  \(2\). Per county: \(-0.88\).
+  The two diverge when effects are \textbf{heterogeneous} and people
+  \textbf{sort} on them (Solon, Haider and Wooldridge 2015). A simulated
+  Texas is in the backup slides.
 \item
-  Neither is biased. Choose by \textbf{who decides}: a mayor cares about
-  the average municipality, a ministry about the average person.
+  Neither is biased. Weight only if weighting gives the parameter you
+  care about: a mayor wants the average municipality, a ministry the
+  average person.
 \end{itemize}
 \end{frame}
 
@@ -2269,7 +2487,11 @@ Never-treated & 3,836 & -- \\
 \scriptsize
 
 \texttt{csdid2\ homicide\_rate\ \$controls,\ gvar(g)\ ivar(cod)\ time(ano)\ long2\ method(drimp)\ notyet}
-\normalsize
+(the textbook's command)
+
+\texttt{csdid\ homicide\_rate\ \$controls,\ gvar(g)\ ivar(cod)\ time(ano)\ method(dr)}
+(the closest in \texttt{csdid} 2.0: these three choices are its
+defaults) \normalsize
 \end{frame}
 
 \begin{frame}{Step 8: the results}
@@ -2523,7 +2745,7 @@ Never-treated & 3,836 & -- \\
 \KeywordTok{use}\NormalTok{ https:}\CommentTok{//raw.githubusercontent.com/scunning1975/mixtape/master/baker.dta, clear}
 \KeywordTok{areg} \FunctionTok{y}\NormalTok{ i.}\FunctionTok{year}\NormalTok{ treat, a(id) }\KeywordTok{robust}                    \CommentTok{// TWFE static = {-}6.69}
 \NormalTok{bacondecomp }\FunctionTok{y}\NormalTok{ treat, ddetail                         }\CommentTok{// Goodman{-}Bacon weights and 2x2s}
-\NormalTok{csdid2 }\FunctionTok{y}\NormalTok{, ivar(id) time(}\FunctionTok{year}\NormalTok{) gvar(treat\_date) notyet method(stdipw) long2}
+\NormalTok{csdid }\FunctionTok{y}\NormalTok{, ivar(id) time(}\FunctionTok{year}\NormalTok{) gvar(treat\_date)        }\CommentTok{// csdid 2.0: not{-}yet{-}treated, long diffs}
 \KeywordTok{estat}\NormalTok{ simple                                         }\CommentTok{// 68.3}
 \KeywordTok{estat} \FunctionTok{group}                                          \CommentTok{// 56}
 \KeywordTok{estat}\NormalTok{ calendar                                       }\CommentTok{// by calendar year}
@@ -2545,6 +2767,135 @@ Never-treated & 3,836 & -- \\
   \texttt{HonestDiD}. This deck computes the Bacon decomposition, CS and
   the imputation estimator from group means with \texttt{fixest} and
   base R only.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Step 1 (backup): when the two averages diverge}
+\protect\phantomsection\label{step-1-backup-when-the-two-averages-diverge}
+\begin{center}
+\includegraphics[width=0.84\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/texas-1.pdf}
+\end{center}
+
+\src{Simulated, after Cunningham (2025), Figure 10.16: the people with the largest effects live in the five big urban counties.}
+
+\begin{itemize}
+\tightlist
+\item
+  They diverge when effects are \textbf{heterogeneous} and people
+  \textbf{sort} on them (Solon, Haider and Wooldridge 2015). Per person:
+  \(2\). Per county: \(-0.88\).
+\item
+  Neither is biased. Choose by \textbf{who decides}: a mayor cares about
+  the average municipality, a ministry about the average person.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: where the weight comes from, one \(2 \times 2\) is
+one regression}
+\protect\phantomsection\label{backup-where-the-weight-comes-from-one-2-times-2-is-one-regression}
+\begin{itemize}
+\tightlist
+\item
+  Keep only groups \(k\) and \(U\). TWFE on that subsample \textbf{is}
+  \(\hat\delta^{2\times2}_{kU}\).
+\item
+  The full regression pools all such subsamples. OLS weights each by its
+  size, squared, times the variance of its demeaned treatment: \[
+  s_{kU} = \frac{(n_k + n_U)^2\; \hat V^D_{kU}}{\widehat{\text{Var}}(\tilde D)} = \frac{n_k n_U\, \bar D_k(1 - \bar D_k)}{\widehat{\text{Var}}(\tilde D)} .
+  \]
+\item
+  In the subsample, \(D_{it} = G_i \times P_t\), with \(G_i = 1\) for
+  units in \(k\) and \(P_t = 1\) in \(post(k)\).
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \(G_i\) has mean \(n_{kU} = n_k/(n_k + n_U)\). \(P_t\) has mean
+    \(\bar D_k\).
+  \end{itemize}
+\item
+  Demean by unit and by period: \[
+  \tilde D_{it} = G_iP_t - G_i\bar D_k - n_{kU}P_t + n_{kU}\bar D_k = (G_i - n_{kU})(P_t - \bar D_k).
+  \]
+\item
+  A \(0/1\) variable with mean \(p\) has variance \(p(1-p)\). Here there
+  are two of them: \[
+  \hat V^D_{kU} = n_{kU}(1 - n_{kU}) \times \bar D_k(1 - \bar D_k), \qquad (n_k + n_U)^2\, n_{kU}(1 - n_{kU}) = n_k n_U .
+  \]
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: why TWFE splits into \(2 \times 2\)'s
+(Goodman-Bacon 2021)}
+\protect\phantomsection\label{backup-why-twfe-splits-into-2-times-2s-goodman-bacon-2021}
+\begin{itemize}
+\tightlist
+\item
+  Balanced panel, \(T\) periods, group \(g\) has share \(n_g\).
+  \(\;\hat\delta^{TWFE} = \widehat{\text{Cov}}(y, \tilde D) \,\big/\, \widehat{\text{Var}}(\tilde D)\).
+\item
+  \(D\) is the same within a group. Write
+  \(\dot D_{gt} = D_{gt} - \bar D_g\). Removing the period mean compares
+  each group with \textbf{every other group}: \[
+  \tilde D_{gt} = \dot D_{gt} - \sum_h n_h\, \dot D_{ht} = \sum_h n_h\,\big(\dot D_{gt} - \dot D_{ht}\big).
+  \]
+\item
+  Put this into the covariance and collect the two terms of each pair of
+  groups: \[
+  \widehat{\text{Cov}}(y, \tilde D) = \sum_g n_g\, \frac1T \sum_t \bar y_{gt}\, \tilde D_{gt} = \sum_{g < h} n_g\, n_h \times \frac1T \sum_t \big(\bar y_{gt} - \bar y_{ht}\big)\big(\dot D_{gt} - \dot D_{ht}\big) .
+  \]
+\item
+  Pair \(k, U\): \(\dot D_{kt} - \dot D_{Ut} = P_t - \bar D_k\). The
+  pair's term is
+  \(\bar D_k(1 - \bar D_k) \times \hat\delta^{2\times2}_{kU}\).
+\item
+  Pair \(k, l\): \(\dot D_{kt} - \dot D_{lt}\) is \(1\) in \(mid\) and
+  \(0\) elsewhere, minus its mean. The pair's term is \[
+  (\bar D_k - \bar D_l)(1 - \bar D_k)\, \hat\delta^{2\times2}_{kl} + \bar D_l\,(\bar D_k - \bar D_l)\, \hat\delta^{2\times2}_{lk} .
+  \]
+\item
+  Put \(D\) in place of \(y\): every \(2 \times 2\) becomes \(1\), so
+  \(\widehat{\text{Var}}(\tilde D)\) sums the same terms: the weights
+  sum to one.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: the pair's term, step by step}
+\protect\phantomsection\label{backup-the-pairs-term-step-by-step}
+\begin{itemize}
+\tightlist
+\item
+  One fact. Let \(W_t\) be \(0/1\), equal to \(1\) in a share \(p\) of
+  the periods, and \(x_t\) any series with mean \(\bar x^{1}\) where
+  \(W_t = 1\) and \(\bar x^{0}\) where \(W_t = 0\). Then \[
+  \frac1T \sum_t x_t\,(W_t - p) = p\,\bar x^{1} - p\,\big[p\,\bar x^{1} + (1-p)\,\bar x^{0}\big] = p(1-p)\,\big(\bar x^{1} - \bar x^{0}\big).
+  \]
+\item
+  \textbf{Pair \(k, U\).} \(x_t = \bar y_{kt} - \bar y_{Ut}\),
+  \(W_t = P_t\), \(p = \bar D_k\). The term is
+  \(\bar D_k(1 - \bar D_k)\) times the gap after \(k\)'s date minus the
+  gap before it. That difference is \(\hat\delta^{2\times2}_{kU}\).
+\item
+  \textbf{Pair \(k, l\).} \(x_t = \bar y_{kt} - \bar y_{lt}\),
+  \(W_t = 1\) in \(mid\), \(p = \bar D_k - \bar D_l\). The term is
+  \(p(1-p)\,(\bar x^{mid} - \bar x^{0})\).
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Outside \(mid\): \(pre(k)\), with share \(1 - \bar D_k\), and
+    \(post(l)\), with share \(\bar D_l\). \[
+    (1 - p)\,\bar x^{0} = (1 - \bar D_k)\,\bar x^{pre} + \bar D_l\,\bar x^{post}, \qquad 1 - p = (1 - \bar D_k) + \bar D_l .
+    \]
+  \item
+    So the term splits in two: \[
+    p(1-p)\,(\bar x^{mid} - \bar x^{0}) = p\,(1 - \bar D_k)\,\underbrace{(\bar x^{mid} - \bar x^{pre})}_{\hat\delta^{2\times2}_{kl}} + p\,\bar D_l\,\underbrace{(\bar x^{mid} - \bar x^{post})}_{\hat\delta^{2\times2}_{lk}} .
+    \]
+  \end{itemize}
+\item
+  \(\bar x^{mid} - \bar x^{post}\) is \(l\) vs \(k\) because the gap
+  \(\bar y_k - \bar y_l\) \textbf{falls} by \(l\)'s effect when \(l\)
+  switches on.
 \end{itemize}
 \end{frame}
 
