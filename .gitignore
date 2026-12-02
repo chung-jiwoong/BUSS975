@@ -23,6 +23,9 @@ render.log
 # Private instructor material (never publish to GitHub Pages)
 *_teaching_note.qmd
 *_teaching_note.pdf
+*_staggered_note.qmd
+*_staggered_note.pdf
+*_staggered_note.tex
 
 # Problem set solutions
 *_solutions.qmd
