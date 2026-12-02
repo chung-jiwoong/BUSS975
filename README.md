@@ -27,7 +27,7 @@ Course materials for BUSS975, including lecture slides and problem sets.
 
 ## Practice Final Exam
 
-[Practice Final Exam][final-practice] (120 minutes, closed book)
+[Practice Final Exam][final-practice] 
 
 
 
