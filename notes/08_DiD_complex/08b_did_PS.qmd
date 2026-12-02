@@ -1,0 +1,134 @@
+---
+title: "Problem Set: Difference-in-Differences with Staggered Adoption"
+subtitle: "BUSS975: Causal Inference in Financial Research"
+format:
+  pdf:
+    papersize: letter
+    geometry:
+      - margin=1in
+    fontsize: 11pt
+    number-sections: false
+    toc: false
+    colorlinks: false
+    pdf-engine: pdflatex
+    pdf-engine-opts:
+      - "-interaction=nonstopmode"
+    include-in-header:
+      text: |
+        \newcommand{\indep}{\perp\!\!\!\perp}
+        \usepackage{booktabs}
+---
+
+*Four problems. All of them need only a pen. Where a part asks you to explain, answer in at most three sentences.*
+
+*The problems follow the deck "Difference-in-Differences: Staggered Adoption". Problems 1 to 3 use one example, which has the same structure as the deck's example and different numbers.*
+
+## The example for Problems 1 to 3
+
+Three groups of banks of equal size are observed for four periods. Group E adopts a new disclosure rule from period 2, group L from period 3, and group N never adopts. The outcome is average lending. Without the rule, lending rises by $2$ a period in every group, so parallel trends holds exactly. There is no noise.
+
+\begin{center}
+\small
+\begin{tabular}{lccccl}
+\toprule
+Group & $t=1$ & $t=2$ & $t=3$ & $t=4$ & True effects \\
+\midrule
+E (treated from period 2) & $10$ & $\mathbf{15}$ & $\mathbf{20}$ & $\mathbf{25}$ & $3,\ 6,\ 9$ (grows) \\
+L (treated from period 3) & $20$ & $22$ & $\mathbf{26}$ & $\mathbf{28}$ & $2,\ 2$ (constant) \\
+N (never treated) & $30$ & $32$ & $34$ & $36$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The table shows observed outcomes, with treated observations in bold.
+
+## Problem 1 (What two-way fixed effects averages)
+
+(a) Compute the average of the five true effects. This is the target for the whole problem.
+
+(b) The regression $Y_{gt} = \alpha_g + \lambda_t + \delta D_{gt} + \varepsilon_{gt}$ is a weighted average of four $2 \times 2$ comparisons. Compute each one. "Before" and "after" mean the average over the periods listed.
+
+\begin{center}
+\small
+\begin{tabular}{llll}
+\toprule
+$2 \times 2$ & Control is & Periods used & Before against after \\
+\midrule
+E vs N & never treated & 1--4 & 1 against 2--4 \\
+L vs N & never treated & 1--4 & 1--2 against 3--4 \\
+E vs L & not yet treated & 1--2 & 1 against 2 \\
+L vs E & already treated & 2--4 & 2 against 3--4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For each, also give the true average effect that the comparison is meant to measure, and say which of the four misses it.
+
+(c) The groups have equal size, so each weight is proportional to the number of periods in which the switching group is treated times the number in which it is untreated, counted inside the window of that $2 \times 2$. Compute the four weights and $\hat\delta^{TWFE}$.
+
+(d) Take the comparison that misses. Split each group's change into trend and effect, and show where the wrong number comes from. Complete the sentence: "this $2 \times 2$ equals L's true effect minus ...".
+
+(e) Now suppose E's effect is $6$ in every treated period, in place of $3, 6, 9$. The average of the five effects is still $4.4$. Recompute the four $2 \times 2$'s and $\hat\delta^{TWFE}$. Every comparison is now right. Explain why $\hat\delta^{TWFE}$ is still not $4.4$.
+
+## Problem 2 (The same regression, written on single observations)
+
+de Chaisemartin and D'Haultfoeuille write the same coefficient as a weighted sum of the true effects on the five treated observations:
+$$
+\hat\delta^{TWFE} = \sum_{(g,t):\, D_{gt} = 1} w_{gt}\,\delta_{gt},
+\qquad
+w_{gt} = \frac{\tilde D_{gt}}{\sum_{D = 1}\tilde D_{gt}},
+\qquad
+\tilde D_{gt} = D_{gt} - \bar D_g - \bar D_t + \bar D .
+$$
+Here $\bar D_g$ is the share of periods in which group $g$ is treated, $\bar D_t$ the share of groups treated in period $t$, and $\bar D$ the share of all twelve observations that are treated.
+
+(a) Compute $\tilde D_{gt}$ and $w_{gt}$ for the five treated observations. Use the true effects from the table to confirm the value of $\hat\delta^{TWFE}$ you found in Problem 1(c).
+
+(b) Two of the five weights are zero. Which effects does the regression ignore? Explain the zero for E in period 3 by adding up its two roles: as one of E's three treated periods in "E vs N", and as one of the two "after" periods of the control in "L vs E". Use the weights of Problem 1(c).
+
+(c) In the deck's example the corresponding weights are negative, and here they are zero. In one or two sentences, say what a weight below the observation's fair share ($1/5$ here) tells you about how the regression uses that observation.
+
+(d) Compute $\text{DID}_M$ on the example: for each group that switches on, its change from $t - 1$ to $t$ minus the average change of the groups untreated in both periods. Average the two. Which of the five effects does it measure, and why should it not be compared with your answer to Problem 1(a)?
+
+\newpage
+
+## Problem 3 (Callaway and Sant'Anna, and imputation)
+
+(a) Compute the five group-time effects $\text{ATT}(g, t)$ by hand, where $g$ is the group's first treated period ($g = 2$ for E, $g = 3$ for L). For each, measure the group's change from its baseline period $g - 1$ to period $t$, and subtract the average change of the groups that are still untreated in period $t$. Report each estimate next to the true effect.
+
+(b) Aggregate the five in three ways: the simple average, the average for each group, and the event study by periods since treatment, $\ell = 0, 1, 2$. Then explain the rise from $\ell = 1$ to $\ell = 2$: how much of it is E's effect growing, and how much is a change in which groups are averaged?
+
+(c) Drop group N from the data. Which of the five $\text{ATT}(g, t)$ can still be estimated, and with which control? What does the average of those describe? Two-way fixed effects on the same two groups gives $-0.67$. Where does it get information that Callaway and Sant'Anna refuse to use?
+
+(d) **Imputation.** Using the seven untreated observations only, fit $Y_{gt} = \alpha_g + \lambda_t$ with $\lambda_1 = 0$. Because there is no noise, the fit is exact: read the period effects off group N and the levels off period 1. Predict the untreated outcome of each treated observation and compute the five effects.
+
+(e) **A bad baseline.** Suppose L has a one-off shock of $+1$ in period 2, its last period before treatment, so that it shows $23$ in place of $22$. Nothing else changes, and the true effects are the same.
+
+    i. Recompute $\text{ATT}(2, 2)$, $\text{ATT}(3, 3)$ and $\text{ATT}(3, 4)$ as in (a).
+    ii. The imputation fit is no longer exact. Least squares gives levels $\hat\alpha_E = 10$, $\hat\alpha_L = 20.25$, $\hat\alpha_N = 29.75$ and period effects $\hat\lambda = 0,\ 2.5,\ 4.25,\ 6.25$. Compute the five imputation estimates.
+    iii. Which estimator is closer to the truth for L, and why? Which is closer for E, and why? State the trade-off between the two estimators in one sentence.
+
+## Problem 4 (Reading an event study, and honest DiD)
+
+A state passes a law that raises the cost of hostile takeovers. You estimate an event study of firm leverage, in percentage points, with firms in other states as controls. The coefficients are **long differences** from the baseline $\ell = -1$. Ignore sampling error.
+
+\begin{center}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Periods since the law, $\ell$ & $-3$ & $-2$ & $-1$ & $0$ & $1$ & $2$ \\
+\midrule
+Coefficient & $-0.8$ & $-0.4$ & $0$ & $2.4$ & $2.8$ & $3.2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(a) Compute the **short differences** for $\ell = -2$ and $\ell = -1$: the change in the treated-minus-control gap from the period before. A second paper reports these two numbers as its pre-period coefficients, next to the same three post-period coefficients. How would a reader of each paper describe the pre-trend? Which presentation is the right one, and why?
+
+(b) **Smoothness with $M = 0$.** Assume the pre-period trend in the gap would have continued in a straight line without the law. What does the line predict for $\ell = 0, 1, 2$? What effect of the law does that leave in each period?
+
+(c) **Relative magnitudes.** Now assume only that, from one period to the next, the violation of parallel trends can move by at most $M$ times the largest one-period move before the law. Give the range of effects at $\ell = 0$ and at $\ell = 1$ as a function of $M$, and the breakdown value of $M$ for each. Why is the breakdown value smaller at $\ell = 1$?
+
+(d) Which of the two restrictions fits these pre-period coefficients better, and why?
+
+(e) You report: "the effect at $\ell = 0$ remains positive unless the violation of parallel trends is more than $6$ times the largest one-period move before the law." Describe one way the timing of the law could have been set that makes this statement convincing, and one way that makes it weak.

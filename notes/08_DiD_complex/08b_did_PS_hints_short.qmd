@@ -1,0 +1,51 @@
+---
+title: "Problem Set: Difference-in-Differences with Staggered Adoption --- Hints"
+subtitle: "BUSS975: Causal Inference in Financial Research"
+format:
+  pdf:
+    papersize: letter
+    geometry:
+      - margin=1in
+    fontsize: 11pt
+    number-sections: false
+    toc: false
+    colorlinks: false
+    pdf-engine: pdflatex
+    pdf-engine-opts:
+      - "-interaction=nonstopmode"
+    include-in-header:
+      text: |
+        \newcommand{\indep}{\perp\!\!\!\perp}
+        \usepackage{booktabs}
+---
+
+## Problem 1
+
+- **(a)** Five treated observations, five effects.
+- **(b)** Each $2 \times 2$ is four averages and three subtractions, as in Lecture 7. Average over the periods in the "before" and "after" columns first. The slide "TWFE on the example" does the same for the deck's numbers.
+- **(c)** Follow the slide "The weights on the example: count periods". Count only the periods inside the window of that $2 \times 2$. The four products add up to $10$.
+- **(d)** The control in this comparison is treated in both windows. Its change over time is trend plus the change in its own effect. See "Where the $-3$ comes from".
+- **(e)** With constant effects every $2 \times 2$ is right, so the regression is a weighted average of correct numbers. Compare its weights on E's effect and on L's effect with the shares $3/5$ and $2/5$ in the simple average.
+
+## Problem 2
+
+- **(a)** Start with the shares: $\bar D_E = 3/4$, $\bar D_L = 2/4$, the three period shares for $t = 2, 3, 4$, and $\bar D = 5/12$. Put everything over $12$. The slide "Negative weights on the example" has the same table.
+- **(b)** The slide "The same $1.25$, written two ways" does this for one observation of the deck's example. A treated role adds weight, and a role as the control in an "after" period subtracts it.
+- **(c)** Think about what the regression does with an observation it uses as a control.
+- **(d)** Each switch compares two adjacent periods. A group that is treated in both periods is not a control. See "$\text{DID}_M$ on the example".
+
+## Problem 3
+
+- **(a)** The baseline is period 1 for E and period 2 for L. The control group shrinks: check who is still untreated in period $t$.
+- **(b)** Line the effects up by $\ell = t - g$. Ask which groups are observed at each $\ell$.
+- **(c)** A group-time effect needs a group that is untreated in period $t$. See "Without a never-treated group".
+- **(d)** $\hat\lambda_t$ is N's rise since period 1. Each level is the group's period-1 outcome. Then prediction is addition.
+- **(e)** L is one of E's two controls in period 2, so $\text{ATT}(2, 2)$ changes as well. Callaway and Sant'Anna use one baseline period for L. Imputation uses every untreated observation, and all groups share the period effects. One of these facts helps L and the other hurts E.
+
+## Problem 4
+
+- **(a)** A short difference is the coefficient minus the coefficient one period earlier. Then ask what a flat row of small positive numbers looks like to a reader who expects long differences.
+- **(b)** The gap rose by the same amount in each pre-period. Continue that line through $\ell = 0, 1, 2$ and subtract it from the coefficients.
+- **(c)** $\ell = 0$ is one step from the baseline and $\ell = 1$ is two steps. Each step can be off by $M$ times the largest pre-period move, in either direction. The breakdown value is where the lower end of the range reaches zero.
+- **(d)** Look at whether the pre-period coefficients bounce around zero or follow a line.
+- **(e)** The pre-period is a yardstick for the post-period only if the year of the law is a year like the others.

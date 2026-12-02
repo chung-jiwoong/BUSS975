@@ -1,0 +1,169 @@
+---
+title: "Problem Set: Difference-in-Differences with Composition, Triple Differences and Covariates"
+subtitle: "BUSS975: Causal Inference in Financial Research"
+format:
+  pdf:
+    papersize: letter
+    geometry:
+      - margin=1in
+    fontsize: 11pt
+    number-sections: false
+    toc: false
+    colorlinks: false
+    pdf-engine: pdflatex
+    pdf-engine-opts:
+      - "-interaction=nonstopmode"
+    include-in-header:
+      text: |
+        \newcommand{\indep}{\perp\!\!\!\perp}
+        \usepackage{booktabs}
+---
+
+*Four problems. All of them need only a pen. Where a part asks you to explain, answer in at most three sentences.*
+
+*The problems follow the deck "Difference-in-Differences: Composition, Triple Differences and Covariates". Problems 3 and 4 use one example, which has the same structure as the deck's "young and old" example and different numbers.*
+
+## Problem 1 (Who is in the sample)
+
+A payments app that runs only on smartphones launches at the start of year 2. A survey draws a **fresh random sample** of households every year and records whether the household owns a smartphone and how much it spends a month. You compare smartphone owners with non-owners, before and after the launch.
+
+Suppose the app has **no effect** on spending. Young households spend $100$ a month and old households spend $60$, in both years and with or without a smartphone. Smartphones spread to older households between the two years.
+
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Share of young households & Year 1 & Year 2 \\
+\midrule
+Owners & $0.8$ & $0.5$ \\
+Non-owners & $0.3$ & $0.3$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(a) Compute the four group-year means of spending and the difference-in-differences. What would a reader conclude about the app?
+
+(b) The young spend $40$ more than the old. Use this number and the table to show where your estimate in (a) comes from. Why can this not happen in a panel?
+
+(c) Run the same difference-in-differences with the indicator "young" as the **outcome**. Compute it. What does a non-zero value tell you, and what else must be true for it to bias the estimate in (a)?
+
+(d) Reweight the year-2 owners so that their mix of young and old is the same as in year 1. Recompute the difference-in-differences.
+
+(e) Now consider a panel of firms, some of which receive a subsidy. For each case, say whether the missing firms are a threat to parallel trends, and why.
+
+    i. Some subsidised firms leave the sample because the subsidy made them attractive and they were acquired.
+    ii. Some unsubsidised firms leave the sample because their sales, which is the outcome, collapsed and they went bankrupt.
+
+## Problem 2 (Triple differences)
+
+From year 2, some states guarantee bank loans to **small** firms. Large firms are not eligible. You observe average investment for four groups of firms, before and after.
+
+\begin{center}
+\small
+\begin{tabular}{llcc}
+\toprule
+Firms & States & Before & After \\
+\midrule
+Small (eligible) & with the guarantee & $20$ & $26$ \\
+Small (eligible) & without & $18$ & $20$ \\
+Large (not eligible) & with the guarantee & $50$ & $53$ \\
+Large (not eligible) & without & $48$ & $50$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(a) Compute the difference-in-differences for small firms, the difference-in-differences for large firms, and the triple difference.
+
+(b) What does the difference-in-differences for large firms measure? State, in words, the assumption under which the triple difference is the effect of the guarantee on small firms. Is that assumption violated because the difference-in-differences for large firms is not zero?
+
+(c) The triple difference is $\beta_7$ in
+$$
+\begin{aligned}
+Y_{igt} = \alpha &+ \beta_1 \text{Post}_t + \beta_2 G_g + \beta_3 D_i + \beta_4 (G_g \cdot \text{Post}_t) \\
+&+ \beta_5 (D_i \cdot \text{Post}_t) + \beta_6 (D_i \cdot G_g) + \beta_7 (D_i \cdot G_g \cdot \text{Post}_t) + \varepsilon_{igt},
+\end{aligned}
+$$
+where $G_g = 1$ for small firms and $D_i = 1$ for states with the guarantee. Give the values of $\hat\alpha$, $\hat\beta_1$, $\hat\beta_5$ and $\hat\beta_7$ from the table. At what level do you cluster the standard errors?
+
+(d) Suppose banks in the guarantee states move lending from large firms to the guaranteed small loans, and this lowers large firms' investment there by $1$. Assume parallel bias still holds for everything other than this spillover. What is the bias, and what is the true effect on small firms? Does the triple difference overstate or understate it?
+
+(e) Suppose you had five years of data before the guarantee. What would you plot to support the assumption in (b), and what should the plot look like?
+
+\newpage
+
+## The example for Problems 3 and 4
+
+$200$ firms are observed in two periods. $100$ receive a tax credit between the periods ($D = 1$). $X$ is fixed at baseline: a firm is **young** ($X = 1$) or **old** ($X = 0$). The table gives each subgroup's change in the untreated outcome, $\Delta Y^0$, the true effect of the credit, and the observed change, $\Delta Y = \Delta Y^0 + \text{effect}$.
+
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Subgroup & Firms & $\Delta Y^0$ & Effect & Observed $\Delta Y$ \\
+\midrule
+Treated, young & $60$ & $6$ & $10$ & $16$ \\
+Treated, old & $40$ & $1$ & $5$ & $6$ \\
+Control, young & $20$ & $6$ & & $6$ \\
+Control, old & $80$ & $1$ & & $1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Young firms' untreated outcome grows by $6$ and old firms' by $1$, in both groups.
+
+## Problem 3 (What the regressions do with a covariate)
+
+(a) Compute the ATT, the average $\Delta Y^0$ of the treated, the average $\Delta Y^0$ of the controls, and the raw difference-in-differences. Does parallel trends hold? Does conditional parallel trends hold?
+
+(b) Write the bias of the raw difference-in-differences as a product of two numbers: one about how $X$ moves the untreated trend, and one about how $X$ differs between the groups. Which two conditions on a covariate does this product correspond to?
+
+(c) A coauthor adds $\theta X_i$ to the regression $Y_{it} = \alpha_1 + \alpha_2 \text{Post}_t + \alpha_3 D_i + \delta (D_i \times \text{Post}_t) + \theta X_i + \varepsilon_{it}$. What is $\hat\delta$ now, and why?
+
+(d) Add $\beta\, X_i \cdot \text{Post}_t$. The regression is then equivalent to $\Delta Y_i = a + \delta D_i + \beta X_i + u_i$. **For this part only**, suppose the effect is $8$ for every treated firm, so that the treated change by $14$ (young) and $9$ (old). Write the model's prediction for each of the four subgroups, solve for $a$, $\beta$ and $\delta$ from three of them, and check the fourth.
+
+(e) Return to the table, where the effect is $10$ for the young and $5$ for the old. The same regression now estimates
+$$
+\hat\delta = \sum_x \omega_x\, \tau(x), \qquad \omega_x \propto \Pr(X = x)\; p(x)\,\big(1 - p(x)\big), \qquad p(x) = \Pr(D = 1 \mid X = x),
+$$
+where $\tau(x)$ is the effect at $X = x$. Compute $p(x)$ and $\omega_x$ for each age, and $\hat\delta$. Compare the weights with the ones the ATT uses. Why did this problem not arise in (d)?
+
+(f) Add a separate slope for the treated, centered at the treated's mean of $X$, $\bar X_1 = 0.6$:
+$$
+\Delta Y_i = a + \delta D_i + \beta X_i + \gamma\, D_i (X_i - \bar X_1) + u_i .
+$$
+Write the prediction for each subgroup and solve for the four coefficients. What does $\hat\delta$ equal? What would it equal if $X_i$ were not centered?
+
+## Problem 4 (Estimators built for conditional parallel trends)
+
+Each estimator is the treated's average change, $12$, minus an estimate of the treated's average **untreated** change.
+
+(a) **Inverse probability weighting.** Each control gets the weight $p(X)/(1 - p(X))$, with $p(X)$ from Problem 3(e). Compute the weight of a young control and of an old control, the weighted mean of the controls' $\Delta Y$ (divide by the sum of the weights), and $\hat\delta_{IPW}$. In one sentence, what have the weights done to the control group?
+
+(b) **Outcome regression.** Using the controls only, the predicted change is $\hat\mu_{0,\Delta}(\text{young}) = 6$ and $\hat\mu_{0,\Delta}(\text{old}) = 1$. Average the prediction over the treated firms' own $X$ and compute $\hat\delta_{OR}$.
+
+(c) **Doubly robust.** With $w_i = \hat p(X_i)/(1 - \hat p(X_i))$,
+$$
+\hat\delta_{DR} = \frac{1}{n_T}\sum_{i: D_i = 1}\big[\Delta Y_i - \hat\mu_{0,\Delta}(X_i)\big] \;-\; \frac{\sum_{i: D_i = 0} w_i\big[\Delta Y_i - \hat\mu_{0,\Delta}(X_i)\big]}{\sum_{i: D_i = 0} w_i} .
+$$
+Suppose the outcome model is wrong: it ignores $X$ and predicts the controls' average change, $\hat\mu_{0,\Delta} = 2$, for every firm. The weights are the correct ones from (a). Compute the two terms and $\hat\delta_{DR}$.
+
+(d) Now the score is wrong as well: it ignores $X$, so $\hat p = 0.5$ and $w_i = 1$ for every control. Recompute the second term and $\hat\delta_{DR}$. Which number from Problem 3 is this?
+
+(e) Fill in each estimate and say whether it is the ATT, for the heterogeneous effects of this example.
+
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Estimator & Estimate & ATT? \\
+\midrule
+Raw difference-in-differences & & \\
+Regression with $\theta X_i$ & & \\
+Regression with $\beta X_i \cdot \text{Post}_t$ & & \\
+Regression with the treated's own slope & & \\
+IPW, OR, doubly robust (both models right) & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(f) In real data a control firm has an estimated score of $\hat p = 0.98$. Compute its weight and compare it with the weights in (a). What should you do before estimating, and why is a histogram of the scores not enough?

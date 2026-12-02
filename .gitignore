@@ -1,4 +1,8 @@
-/notes/exam/
+# Exams: everything in notes/exam is private (the real final, all solutions,
+# comprehensive exams) except the practice final handed to students.
+/notes/exam/*
+!/notes/exam/BUSS975_final_2026_practice.qmd
+!/notes/exam/BUSS975_final_2026_practice.pdf
 /notes/prepare/
 /archive2025
 # Quarto / LaTeX build artifacts

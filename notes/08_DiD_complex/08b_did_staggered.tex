@@ -261,9 +261,8 @@ Research}{BUSS975: Causal Inference in Financial Research}}
 \tightlist
 \item
   Today: the fourth. \textbf{Treatment arrives at different dates.} What
-  TWFE computes then, estimators that \textbf{never} make its forbidden
-  comparison, how to read their event studies, and a checklist for your
-  own design.
+  TWFE computes then, the estimators that replace it, and how to read
+  their event studies.
 \end{itemize}
 \end{frame}
 
@@ -281,15 +280,19 @@ Research}{BUSS975: Causal Inference in Financial Research}}
   \textbf{Sun and Abraham}: what goes wrong in the TWFE \emph{event
   study}, and the interaction-weighted fix.
 \item
-  \textbf{de Chaisemartin and D'Haultfoeuille}: treatments that switch
-  off.
+  \textbf{de Chaisemartin and D'Haultfoeuille}: negative weights, and
+  treatments that switch off.
 \item
   \textbf{Borusyak, Jaravel and Spiess}: imputation.
 \item
-  \textbf{Reading an event study}: long differences, short gaps, honest
-  bounds.
+  \textbf{Reading an event study}: long differences and short
+  differences.
 \item
-  \textbf{A checklist}, worked through Brazil's mental-health reform.
+  \textbf{Honest DiD}: how far parallel trends can fail before the
+  conclusion does.
+\item
+  \textbf{A checklist} for your own design: required reading in the
+  textbook.
 \end{enumerate}
 
 \vspace{0.4em}
@@ -318,15 +321,15 @@ Year & State & Treat & Post & Year & State & Treat & Post & Year & State & Treat
 \begin{itemize}
 \tightlist
 \item
-  Is Pennsylvania's ``Post'' relative to 1992 or 1993? The interaction
-  regression cannot even be written down.
+  Pennsylvania has no single ``Post'': it starts in 1992 for New Jersey
+  and in 1993 for New York. The interaction regression of Lecture 7
+  cannot be written.
 \item
-  So everyone runs the version that can: \[
+  The usual replacement is two-way fixed effects: \[
   Y_{it} = \alpha_i + \lambda_t + \delta D_{it} + \varepsilon_{it}, \qquad D_{it} = \mathbf{1}\{\text{unit } i \text{ is treated at } t\}.
   \]
 \item
-  Coding \(D\) is trivial. The question is what \(\hat\delta^{TWFE}\)
-  \emph{is}, in potential outcomes.
+  This section asks what \(\hat\delta^{TWFE}\) estimates.
 \end{itemize}
 \end{frame}
 
@@ -340,79 +343,112 @@ Year & State & Treat & Post & Year & State & Treat & Post & Year & State & Treat
   \hat\delta = \frac{\sum_{i,t} \tilde D_{it}\tilde Y_{it}}{\sum_{i,t} \tilde D_{it}^2}.
   \]
 \item
-  Goodman-Bacon (2021): this slope is \textbf{exactly} a weighted
-  average of all the simple \(2 \times 2\) DiDs in the data.
+  Goodman-Bacon (2021): this slope is a weighted average of all the
+  \(2 \times 2\) DiDs in the data.
 \item
-  If TWFE averages nine \(2 \times 2\)'s, are the weights \(\tfrac19\)?
-\item
-  No.~OLS picks weights that are best for \textbf{predicting} \(Y\), not
-  for averaging treatment effects (Słoczyński 2022).
+  The weights are not equal. OLS chooses them to predict \(Y\), not to
+  average treatment effects (Słoczyński 2022).
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Nine \(2 \times 2\)'s from three timing groups}
-\protect\phantomsection\label{nine-2-times-2s-from-three-timing-groups}
-Groups \(k\) (treated 1980), \(l\) (1983), \(m\) (1986), and a
-never-treated group \(U\):
+\begin{frame}{A small example: three groups, five periods}
+\protect\phantomsection\label{a-small-example-three-groups-five-periods}
+Three groups of equal size, five periods, no noise. Untreated outcomes
+rise by \(1\) a period in every group, so parallel trends holds exactly.
 
 \begin{center}\small
-\begin{tabular}{ccc}
+\begin{tabular}{lcccccl}
 \toprule
-$k$ vs $l$ & \textbf{\emph{l} vs \emph{k}} & \textbf{\emph{m} vs \emph{k}} \\
-$k$ vs $m$ & $l$ vs $m$ & \textbf{\emph{m} vs \emph{l}} \\
-$k$ vs $U$ & $l$ vs $U$ & $m$ vs $U$ \\
+Group & $t=1$ & $t=2$ & $t=3$ & $t=4$ & $t=5$ & True effects \\
+\midrule
+E (early: treated from period 2) & 11 & \textbf{14} & \textbf{17} & \textbf{20} & \textbf{23} & $2, 4, 6, 8$ (grows) \\
+L (late: treated from period 4) & 21 & 22 & 23 & \textbf{25} & \textbf{26} & $1, 1$ (constant) \\
+N (never treated) & 31 & 32 & 33 & 34 & 35 & \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Each entry is ``treated group vs its control''.
-
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Against \(U\)} (bottom row): never-treated control. Fine.
+  Observed outcomes, treated ones in bold. E in period 3: \(13\)
+  untreated plus an effect of \(4\) gives \(17\).
 \item
-  \textbf{Earlier vs later} (\(k\) vs \(l\), \(k\) vs \(m\), \(l\) vs
-  \(m\)): the control is \textbf{not yet treated} during the window.
-  Fine.
-\item
-  \textbf{Later vs earlier}, in bold (\(l\) vs \(k\), \(m\) vs \(k\),
-  \(m\) vs \(l\)): the control was \textbf{already treated}. Three of
-  the nine.
-\item
-  Why does OLS use them? To TWFE, a control is any group whose \(D\) is
-  \textbf{not changing} while another group's \(D\) changes. An
-  already-treated group's \(D\) is not changing.
+  \textbf{Target:} the average of the six effects,
+  \((2 + 4 + 6 + 8 + 1 + 1)/6 = \mathbf{3.67}\). All six are positive.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The four kinds of \(2 \times 2\), drawn}
-\protect\phantomsection\label{the-four-kinds-of-2-times-2-drawn}
-\begin{center}
-\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/four-2x2-1.pdf}
-\end{center}
-
-\src{After Goodman-Bacon (2021), Figure 1. Grey: the group not used in that $2 \times 2$.}
-\end{frame}
-
-\begin{frame}{Reading the four panels}
-\protect\phantomsection\label{reading-the-four-panels}
+\begin{frame}{TWFE on the example: \(1.25\), against a truth of
+\(3.67\)}
+\protect\phantomsection\label{twfe-on-the-example-1.25-against-a-truth-of-3.67}
 \begin{itemize}
 \tightlist
 \item
-  \textbf{A. Early vs.~untreated.} \(k\) before and after its date,
-  against \(U\). The Lecture 7 design.
+  TWFE on the 15 numbers is a weighted average of four \(2 \times 2\)'s:
+\end{itemize}
+
+\begin{center}\small
+\begin{tabular}{lllccc}
+\toprule
+$2 \times 2$ & Control & Periods compared & Estimate & Truth & Weight \\
+\midrule
+E vs N & never treated & 1 against 2--5 & $5$ & $5$ & $0.25$ \\
+L vs N & never treated & 1--3 against 4--5 & $1$ & $1$ & $0.375$ \\
+E vs L & not yet treated & 1 against 2--3 & $3$ & $3$ & $0.125$ \\
+\textbf{L vs E} & \textbf{already treated} & 2--3 against 4--5 & $\mathbf{-3}$ & $1$ & $0.25$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\[
+0.25 \times 5 + 0.375 \times 1 + 0.125 \times 3 + 0.25 \times (-3) = 1.25 .
+\]
+
+\begin{itemize}
+\tightlist
 \item
-  \textbf{B. Late vs.~untreated.} The same for \(l\). A and B are one
-  kind, so four panels show \textbf{three kinds}.
+  The first three recover the truth. The fourth uses E as L's control
+  while E is already treated.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{The forbidden comparison, on the example}
+\protect\phantomsection\label{the-forbidden-comparison-on-the-example}
+\begin{center}
+\includegraphics[width=0.88\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/toy-forbidden-1.pdf}
+\end{center}
+
+\begin{itemize}
+\tightlist
 \item
-  \textbf{C. Early vs.~late, before \(l\).} \(l\) is still untreated
-  during the window \emph{mid}\((k,l)\): a \textbf{not-yet-treated}
-  control. Legal.
+  \textbf{Grey}: treated. \textbf{Red} boxes: the group whose effect is
+  measured. \textbf{Blue} boxes: its control. Average within a window,
+  then add \(+\) and subtract \(-\).
 \item
-  \textbf{D. Late vs.~early, after \(k\).} \(l\) switches on; \(k\) is
-  already treated throughout. The \textbf{already-treated} control: the
-  ``forbidden comparison'' (Borusyak, Jaravel and Spiess).
+  \textbf{Left.} L rises by \(25.5 - 22.5 = 3\) and E by
+  \(21.5 - 15.5 = 6\), so the \(2 \times 2\) is \(3 - 6 = \mathbf{-3}\).
+  L's true effect is \(1\).
+\item
+  \textbf{Right.} L rises by \(25.5 - 22 = 3.5\) and N by
+  \(34.5 - 32 = 2.5\), so the \(2 \times 2\) is \(1\).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Where the \(-3\) comes from}
+\protect\phantomsection\label{where-the--3-comes-from}
+Split each change in the forbidden comparison into trend and effect.
+
+\begin{itemize}
+\tightlist
+\item
+  L: \(3\) = trend \(2\) + effect \(1\).
+\item
+  E: \(6\) = trend \(2\) + \textbf{growth in its effect} \(4\) (its
+  average effect goes from \(3\) to \(7\)).
+\item
+  The \(2 \times 2\): \((2 + 1) - (2 + 4) = -3\). The trend cancels. The
+  growth in E's effect is subtracted from L's estimate.
 \end{itemize}
 
 \vspace{0.4em}
@@ -420,9 +456,28 @@ Each entry is ``treated group vs its control''.
 \begin{itemize}
 \tightlist
 \item
-  In panel D, both of \(k\)'s windows (pre and post) are \(Y^1\). Any
-  change in \(k\)'s \emph{effect} between the windows looks like a
-  change in the counterfactual.
+  Without group N, TWFE on E and L gives \(-1.00\): a negative estimate
+  when all effects are positive.
+\item
+  If E's effect were constant, E's change would be trend only, and this
+  \(2 \times 2\) would give \(1\).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{The four \(2 \times 2\)'s, drawn}
+\protect\phantomsection\label{the-four-2-times-2s-drawn}
+\begin{center}
+\includegraphics[width=0.66\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/four-2x2-1.pdf}
+\end{center}
+
+\src{After Goodman-Bacon (2021), Figure 1. General labels: early group $k$ (E in the example), late group $l$ (L), never-treated group $U$ (N). Grey: the group not used in that $2 \times 2$.}
+
+\begin{itemize}
+\tightlist
+\item
+  A and B are the same kind: a never-treated control. C has a
+  not-yet-treated control. D has an \textbf{already-treated} control:
+  the forbidden comparison.
 \end{itemize}
 \end{frame}
 
@@ -439,200 +494,55 @@ Each entry is ``treated group vs its control''.
 \begin{itemize}
 \tightlist
 \item
-  Each is four averages and three subtractions; only the windows and the
-  control group change.
+  Each is a \(2 \times 2\) DiD. Only the windows and the control differ.
 \item
-  Substitute potential outcomes. The first two give an ATT plus the
-  usual parallel-trends bias.
+  \(pre(k)\): before \(k\) is treated. \(mid\): \(k\) is treated and
+  \(l\) is not yet. \(post(l)\): both are treated.
 \item
-  The third does not. The next four slides show why, in five steps. On
-  them, \(post\) means \(post(l)\).
-\end{itemize}
-\end{frame}
-
-\begin{frame}{The third \(2 \times 2\), steps 1 and 2: name each
-average}
-\protect\phantomsection\label{the-third-2-times-2-steps-1-and-2-name-each-average}
-\textbf{Step 1.} Write the \(2 \times 2\) in observed averages: \[
-\hat\delta^{2\times2}_{lk} = \big(\bar y_l^{\,post} - \bar y_l^{\,mid}\big) - \big(\bar y_k^{\,post} - \bar y_k^{\,mid}\big).
-\]
-
-\textbf{Step 2.} With no anticipation, say which potential outcome each
-average is:
-
-\begin{center}\small
-\begin{tabular}{lll}
-\toprule
-Observed average & Estimates & Because \\
-\midrule
-$\bar y_l^{\,post}$ & $E[Y^1_l \mid post]$ & $l$ is treated \\
-$\bar y_l^{\,mid}$ & $E[Y^0_l \mid mid]$ & $l$ is not yet treated \\
-$\bar y_k^{\,post}$ & $E[Y^1_k \mid post]$ & $k$ is treated \\
-$\bar y_k^{\,mid}$ & $E[Y^{\mathbf{1}}_k \mid mid]$ & $k$ is \textbf{already} treated \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{itemize}
-\tightlist
-\item
-  Three of the four are \(Y^1\). In Lecture 7's \(2 \times 2\), and in
-  the first two kinds here, only one is.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Step 3: add zeros}
-\protect\phantomsection\label{step-3-add-zeros}
-An effect is \(Y^1\) minus \(Y^0\) in the \textbf{same} group and
-window. Three \(Y^0\)'s are missing, so add and subtract each one: \[
-\begin{aligned}
-\hat\delta^{2\times2}_{lk} ={}& E[Y^1_l \mid post] - E[Y^0_l \mid mid] - E[Y^1_k \mid post] + E[Y^1_k \mid mid] \\[3pt]
-&+ \underbrace{E[Y^0_l \mid post] - E[Y^0_l \mid post]}_{=\,0} \\
-&+ \underbrace{E[Y^0_k \mid post] - E[Y^0_k \mid post]}_{=\,0} \\
-&+ \underbrace{E[Y^0_k \mid mid] - E[Y^0_k \mid mid]}_{=\,0} .
-\end{aligned}
-\]
-
-\begin{itemize}
-\tightlist
-\item
-  None of the three added \(Y^0\)'s is observed. They are \(l\)'s and
-  \(k\)'s untreated outcomes in windows where both are treated.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Step 4: regroup the ten terms}
-\protect\phantomsection\label{step-4-regroup-the-ten-terms}
-\[
-\begin{aligned}
-\hat\delta^{2\times2}_{lk} ={}& \underbrace{E[Y^1_l \mid post] - E[Y^0_l \mid post]}_{\text{ATT}_l(post)} \\[2pt]
-&+ \underbrace{\big(E[Y^0_l \mid post] - E[Y^0_l \mid mid]\big) - \big(E[Y^0_k \mid post] - E[Y^0_k \mid mid]\big)}_{\text{PT bias: } l\text{'s untreated change minus } k\text{'s}} \\[2pt]
-&- \underbrace{\Big[\big(E[Y^1_k \mid post] - E[Y^0_k \mid post]\big) - \big(E[Y^1_k \mid mid] - E[Y^0_k \mid mid]\big)\Big]}_{\text{ATT}_k(post) \,-\, \text{ATT}_k(mid)} .
-\end{aligned}
-\]
-
-\begin{itemize}
-\tightlist
-\item
-  First line: what we want. Second line: zero if \(l\) and \(k\) have
-  parallel untreated trends.
-\item
-  Third line: new. It is there because \(k\)'s two averages were both
-  \(Y^1\).
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Step 5: why the third is forbidden}
-\protect\phantomsection\label{step-5-why-the-third-is-forbidden}
-\[
-\hat\delta^{2\times2}_{lk} = \text{ATT}_l(post) + \text{PT bias} - \underbrace{\big[\text{ATT}_k(post) - \text{ATT}_k(mid)\big]}_{\text{growth in } k\text{'s own effect}} .
-\]
-
-\begin{itemize}
-\tightlist
-\item
-  The control \(k\) is treated in both windows. Its outcome rises if its
-  \textbf{effect} grows, and that rise is subtracted from \(l\)'s
-  estimate.
-\item
-  If \(k\)'s effect is constant, the bracket is zero: a treated control
-  whose effect does not move differences out like a fixed effect.
-\item
-  For the first two kinds: \[
-  \hat\delta^{2\times2}_{kU} = \text{ATT}_k(post(k)) + \text{PT bias}, \qquad \hat\delta^{2\times2}_{kl} = \text{ATT}_k(mid) + \text{PT bias}.
-  \]
-\end{itemize}
-\end{frame}
-
-\begin{frame}{The forbidden comparison in numbers}
-\protect\phantomsection\label{the-forbidden-comparison-in-numbers}
-Both groups have flat \(Y^0\). Group \(k\) is treated at \(t = 2\), with
-an effect of \(10\) that grows by \(10\) a year. Group \(l\) is treated
-at \(t = 4\), with a constant effect of \(5\).
-
-\begin{center}\small
-\begin{tabular}{lcccc}
-\toprule
- & \multicolumn{2}{c}{\emph{mid}: $t = 2, 3$} & \multicolumn{2}{c}{\emph{post}$(l)$: $t = 4, 5$} \\
-\midrule
-$l$ (treated in the window) & 0 & 0 & 5 & 5 \\
-$k$ (the "control") & 10 & 20 & 30 & 40 \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{itemize}
-\tightlist
-\item
-  \(l\)'s change: \(5 - 0 = 5\). \(k\)'s change: \(35 - 15 = 20\).
-\item
-  The \(2 \times 2\): \(5 - 20 = \mathbf{-15}\). The true effect is
-  \(+5\).
-\item
-  Parallel trends holds exactly. The control is not wrong about \(Y^0\);
-  it is contaminated by its \textbf{own growing effect}.
+  In the third, the control \(k\) is treated in both windows.
 \end{itemize}
 \end{frame}
 
 \begin{frame}{The weights: group size times treatment variance}
 \protect\phantomsection\label{the-weights-group-size-times-treatment-variance}
-\[
-\hat\delta^{TWFE} = \sum_{k \ne U} s_{kU}\,\hat\delta^{2\times2}_{kU} + \sum_{k \ne U}\sum_{l > k}\big[s_{kl}\,\hat\delta^{2\times2}_{kl} + s_{lk}\,\hat\delta^{2\times2}_{lk}\big], \qquad \sum s = 1.
-\]
+\vspace{-0.6em}
+\small
 
-\begin{center}\small
-\begin{tabular}{lll}
-\toprule
-$2 \times 2$ & Control & Weight \\
-\midrule
-$k$ vs $U$ & never treated & $s_{kU} = n_k\, n_U\; \bar D_k(1 - \bar D_k) \,\big/\, \widehat{\text{Var}}(\tilde D)$ \\[3pt]
-$l$ vs $U$ & never treated & $s_{lU} = n_l\, n_U\; \bar D_l(1 - \bar D_l) \,\big/\, \widehat{\text{Var}}(\tilde D)$ \\[3pt]
-$k$ vs $l$ & not yet treated & $s_{kl} = n_k\, n_l\; (\bar D_k - \bar D_l)(1 - \bar D_k) \,\big/\, \widehat{\text{Var}}(\tilde D)$ \\[3pt]
-$l$ vs $k$ & already treated & $s_{lk} = n_k\, n_l\; \bar D_l\,(\bar D_k - \bar D_l) \,\big/\, \widehat{\text{Var}}(\tilde D)$ \\
-\bottomrule
-\end{tabular}
-\end{center}
+\begin{align*}
+\hat\delta^{TWFE} &= \sum_{g,c} s_{gc}\,\hat\delta^{2\times2}_{gc}, \qquad \sum_{g,c} s_{gc} = 1 && \text{every } 2 \times 2 \text{ of group } g \text{ against control } c \\
+&= s_{EN}\,\hat\delta^{2\times2}_{EN} + s_{LN}\,\hat\delta^{2\times2}_{LN} + s_{EL}\,\hat\delta^{2\times2}_{EL} + s_{LE}\,\hat\delta^{2\times2}_{LE} && \text{the example} \\
+&= \sum_{k \ne U} s_{kU}\,\hat\delta^{2\times2}_{kU} + \sum_{k \ne U}\sum_{l > k}\big[s_{kl}\,\hat\delta^{2\times2}_{kl} + s_{lk}\,\hat\delta^{2\times2}_{lk}\big] && \text{in general}
+\end{align*} \normalsize
 
 \begin{itemize}
 \tightlist
 \item
-  \(n_k\): group \(k\)'s share of the units. \(\bar D_k\): the share of
-  the panel group \(k\) spends treated. \(k\) is the earlier group, so
-  \(\bar D_k > \bar D_l\).
+  All weights are positive. Each is the product of the two \textbf{group
+  sizes} and the \textbf{variance of \(D\)} in that \(2 \times 2\).
 \item
-  Every weight is \textbf{positive}, and each has two ingredients:
-
-  \begin{itemize}
-  \tightlist
-  \item
-    \textbf{group sizes}, as a product: a pair of large groups counts
-    more;
-  \item
-    \textbf{treatment variance}: how much \(D\) varies inside that
-    \(2 \times 2\).
-  \end{itemize}
+  A \(2 \times 2\) gets more weight when its groups are large and when
+  the switching group is treated for about half of the window.
+\item
+  The next slide counts the weights on the example.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Where the weight comes from: against the never-treated
-group}
-\protect\phantomsection\label{where-the-weight-comes-from-against-the-never-treated-group}
-With only \(k\) and \(U\), \(D_{it} = G_i \times P_t\): in group \(k\),
-times after \(k\)'s date. A \(0/1\) variable with mean \(p\) has
-variance \(p(1-p)\), so the treatment variance is a \textbf{product} of
-two such terms.
+\begin{frame}{The weights on the example: count periods}
+\protect\phantomsection\label{the-weights-on-the-example-count-periods}
+The three groups are the same size, so the weights differ only through
+the variance of \(D\). For each \(2 \times 2\), multiply the number of
+periods in which the switching group is treated by the number in which
+it is untreated.
 
 \begin{center}\small
-\begin{tabular}{lcc}
+\begin{tabular}{llcccc}
 \toprule
- & $k$ vs $U$ & $l$ vs $U$ \\
+$2 \times 2$ & Periods used & Treated periods & Untreated periods & Product & Weight \\
 \midrule
-Control & never treated & never treated \\
-Window & $pre(k)$ and $post(k)$ & $pre(l)$ and $post(l)$ \\
-Window's share of the panel & $1$ & $1$ \\
-Group that switches on & $k$ & $l$ \\
-Share of the window it is treated, $p$ & $\bar D_k$ & $\bar D_l$ \\[2pt]
-Treatment variance & $n_{kU}(1 - n_{kU}) \times p(1-p)$ & $n_{lU}(1 - n_{lU}) \times p(1-p)$ \\
+E vs N & 1--5 & $4$ & $1$ & $4$ & $4/16 = 0.25$ \\
+L vs N & 1--5 & $2$ & $3$ & $6$ & $6/16 = 0.375$ \\
+E vs L & 1--3 & $2$ & $1$ & $2$ & $2/16 = 0.125$ \\
+\textbf{L vs E} & 2--5 & $2$ & $2$ & $4$ & $4/16 = 0.25$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -640,178 +550,60 @@ Treatment variance & $n_{kU}(1 - n_{kU}) \times p(1-p)$ & $n_{lU}(1 - n_{lU}) \t
 \begin{itemize}
 \tightlist
 \item
-  The weights, with \(n_{kU} = n_k/(n_k + n_U)\) and \(n_{lU}\)
-  likewise: \[
-  s_{kU} = \frac{\big[(n_k + n_U) \times 1\big]^2\, \hat V^{D}_{kU}}{\widehat{\text{Var}}(\tilde D)} = \frac{n_k n_U\, \bar D_k(1 - \bar D_k)}{\widehat{\text{Var}}(\tilde D)}, \qquad s_{lU} = \frac{n_l n_U\, \bar D_l(1 - \bar D_l)}{\widehat{\text{Var}}(\tilde D)} .
-  \]
+  The forbidden comparison has a quarter of the weight.
 \item
-  New Jersey and New York, 1990--95: \(p = \tfrac46\) and \(\tfrac36\),
-  so \(p(1-p) = 0.222\) and \(0.250\).
+  Formulas and derivation: backup.
 \end{itemize}
 \end{frame}
 
 \begin{frame}{Treatment variance favours the middle}
 \protect\phantomsection\label{treatment-variance-favours-the-middle}
-\begin{columns}[T]
-\begin{column}{0.5\linewidth}
-\begin{center}\small
-\begin{tabular}{lcc}
-\toprule
- & New Jersey & New York \\
-\midrule
-Treated from & 1992 & 1993 \\
-Years treated, 1990--95 & 4 of 6 & 3 of 6 \\
-$\bar D$ & 0.67 & 0.50 \\
-$\bar D(1 - \bar D)$ & 0.22 & \textbf{0.25} \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{column}
-
-\begin{column}{0.5\linewidth}
 \begin{center}
-\includegraphics[width=0.72\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/var-curve-1.pdf}
+\includegraphics[width=0.46\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/var-curve-1.pdf}
 \end{center}
 
 \src{After Cunningham (2025), Figure 10.7.}
-\end{column}
-\end{columns}
 
 \begin{itemize}
 \tightlist
 \item
-  \(\bar D(1-\bar D)\) peaks at \(\bar D = 0.5\):
-  \(0.1 \times 0.9 = 0.09\), \(0.4 \times 0.6 = 0.24\),
-  \(0.5 \times 0.5 = 0.25\).
+  \(\bar D(1-\bar D)\) is largest at \(\bar D = 0.5\).
 \item
-  TWFE \textbf{over-weights groups treated near the middle of the panel}
-  and under-weights early and late adopters. Not because their
-  comparisons are better, but because OLS likes variance.
+  L is treated in 2 of 5 periods (\(\bar D = 0.4\)) and E in 4 of 5
+  (\(0.8\)). So L vs N has weight \(0.375\) and E vs N has \(0.25\),
+  although E has twice as many treated periods.
 \item
-  Change the panel's start or end date and the weights change with it.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Timing pairs: the same variance, inside a shorter window}
-\protect\phantomsection\label{timing-pairs-the-same-variance-inside-a-shorter-window}
-The same table for a timing pair. The window is now \textbf{part} of the
-panel, and \(n_{kl} = n_k/(n_k + n_l)\).
-
-\begin{center}\small
-\begin{tabular}{lcc}
-\toprule
- & $k$ vs $l$ & $l$ vs $k$ \\
-\midrule
-Control & not yet treated & already treated \\
-Window & $pre(k)$ and $mid$ & $mid$ and $post(l)$ \\
-Window's share of the panel & $1 - \bar D_l$ & $\bar D_k$ \\
-Group that switches on & $k$ & $l$ \\
-Share of the window it is treated, $p$ & $\dfrac{\bar D_k - \bar D_l}{1 - \bar D_l}$ & $\dfrac{\bar D_l}{\bar D_k}$ \\[8pt]
-Treatment variance & $n_{kl}(1 - n_{kl}) \times p(1-p)$ & $n_{kl}(1 - n_{kl}) \times p(1-p)$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{itemize}
-\tightlist
-\item
-  The subsample's size now has a time dimension as well: \[
-  s_{kl} = \frac{\big[(n_k + n_l)(1 - \bar D_l)\big]^2\, \hat V^{D}_{kl}}{\widehat{\text{Var}}(\tilde D)}, \qquad s_{lk} = \frac{\big[(n_k + n_l)\,\bar D_k\big]^2\, \hat V^{D}_{lk}}{\widehat{\text{Var}}(\tilde D)} .
-  \]
-\end{itemize}
-\end{frame}
-
-\begin{frame}{The weights, read as window lengths}
-\protect\phantomsection\label{the-weights-read-as-window-lengths}
-Two dates cut the panel into three windows, with shares
-\(pre(k) = 1 - \bar D_k\), \(\;mid = \bar D_k - \bar D_l\),
-\(\;post(l) = \bar D_l\).
-
-\begin{center}\small
-\begin{tabular}{llll}
-\toprule
-$2 \times 2$ & Term in the weight & Treated window $\times$ untreated window & NJ and NY, 1990--95 \\
-\midrule
-$k$ vs $U$ & $\bar D_k(1 - \bar D_k)$ & $[mid + post(l)] \times pre(k)$ & $\tfrac46 \times \tfrac26 = 0.222$ \\[2pt]
-$l$ vs $U$ & $\bar D_l(1 - \bar D_l)$ & $post(l) \times [pre(k) + mid]$ & $\tfrac36 \times \tfrac36 = 0.250$ \\[2pt]
-$k$ vs $l$ & $(\bar D_k - \bar D_l)(1 - \bar D_k)$ & $mid \times pre(k)$ & $\tfrac16 \times \tfrac26 = 0.056$ \\[2pt]
-$l$ vs $k$ & $\bar D_l\,(\bar D_k - \bar D_l)$ & $post(l) \times mid$ & $\tfrac36 \times \tfrac16 = 0.083$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{itemize}
-\tightlist
-\item
-  Each term: how long the switching group is \textbf{treated} in that
-  \(2 \times 2\), times how long \textbf{untreated}.
-\item
-  \(k\) vs \(l\) stops at \(l\)'s date: \(k\) is treated only in
-  \(mid\). \(l\) vs \(k\) starts at \(k\)'s date: \(l\) is untreated
-  only in \(mid\).
-\item
-  Strictly, the variance inside a window is \(p(1-p)\). Each term is
-  that times the window's share of the panel, squared.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Timing pairs: how much weight goes to the forbidden one?}
-\protect\phantomsection\label{timing-pairs-how-much-weight-goes-to-the-forbidden-one}
-\begin{itemize}
-\tightlist
-\item
-  Divide the two weights. Group sizes cancel: \[
-  \frac{s_{kl}}{s_{lk}} = \frac{1 - \bar D_k}{\bar D_l} = \frac{\text{share of the panel before } k\text{'s date}}{\text{share of the panel after } l\text{'s date}} .
-  \]
-\item
-  New Jersey (\(k\), treated from 1992) and New York (\(l\), from 1993),
-  panel 1990--95:
-\end{itemize}
-
-\begin{center}\small
-\begin{tabular}{lcc}
-\toprule
- & NJ vs NY & NY vs NJ (forbidden) \\
-\midrule
-Window & 1990--92 & 1992--95 \\
-Window's share of the panel & $3/6$ & $4/6$ \\
-Share of the window treated, $p$ & $1/3$ (NJ) & $3/4$ (NY) \\
-$(\text{window share})^2 \times p(1-p)$ & $\tfrac14 \times \tfrac29 = 0.056$ & $\tfrac49 \times \tfrac{3}{16} = 0.083$ \\
-Share of the pair's weight & $40\%$ & $\mathbf{60\%}$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{itemize}
-\tightlist
-\item
-  The forbidden comparison gets \textbf{more} weight when both groups
-  are treated early: a short \(pre(k)\) and a long \(post(l)\).
-\item
-  Nobody chose \(40/60\). It follows from the dates \(1990\), \(1992\),
-  \(1993\) and \(1995\).
+  TWFE gives the most weight to \textbf{groups treated near the middle
+  of the panel}, so the weights depend on the panel's start and end
+  dates.
 \end{itemize}
 \end{frame}
 
 \begin{frame}{From arithmetic to causality}
 \protect\phantomsection\label{from-arithmetic-to-causality}
-Replace each \(2 \times 2\) by its potential-outcome content, with no
-anticipation: \[
-\operatorname{plim}\hat\delta^{TWFE} \;=\; \text{VWATT} \;+\; \text{VWPT} \;-\; \Delta\text{ATT}.
-\]
+Write each \(2 \times 2\) in potential outcomes, with no anticipation
+(derivation in the backup): \small \[
+\begin{aligned}
+\hat\delta^{2\times2}_{kU} &= \text{ATT}_k(post(k)) + \text{PT bias}, \qquad \hat\delta^{2\times2}_{kl} = \text{ATT}_k(mid) + \text{PT bias}, \\[2pt]
+\hat\delta^{2\times2}_{lk} &= \text{ATT}_l(post(l)) + \text{PT bias} - \underbrace{\big[\text{ATT}_k(post(l)) - \text{ATT}_k(mid)\big]}_{\text{growth in } k\text{'s own effect}} .
+\end{aligned}
+\] \normalsize
 
 \begin{itemize}
-\tightlist
 \item
-  \textbf{VWATT}: a variance-weighted average of group ATTs. Causal, but
-  weighted by the panel's dates rather than by anything you chose.
+  On the example (\(l\) = L, \(k\) = E), the third is
+  \(1 + 0 - (7 - 3) = -3\).
 \item
-  \textbf{VWPT}: variance-weighted parallel-trends bias. Zero if
-  parallel trends holds for every pair.
+  Add them up with the weights. In a large sample, \[
+  \hat\delta^{TWFE} \;=\; \text{VWATT} \;+\; \text{VWPT} \;-\; \Delta\text{ATT}.
+  \]
 \item
-  \(\boldsymbol{\Delta}\)\textbf{ATT}: the already-treated controls'
-  \emph{change} in effect, with a \textbf{minus sign}. Zero only if
-  effects are constant over time.
+  \textbf{VWATT}: a variance-weighted average of group ATTs.
+\item
+  \textbf{VWPT}: variance-weighted parallel-trends bias.
+\item
+  \(\boldsymbol{\Delta}\)\textbf{ATT}: the change over time in the
+  effects of already-treated controls.
 \end{itemize}
 
 \vspace{0.3em}
@@ -819,178 +611,34 @@ anticipation: \[
 \begin{itemize}
 \tightlist
 \item
-  So parallel trends is \textbf{not enough} for this regression. You
-  also need effects that do not change over time.
+  TWFE therefore needs parallel trends \textbf{and} effects that are
+  constant over time.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Constant effects vs.~dynamic effects}
-\protect\phantomsection\label{constant-effects-vs.-dynamic-effects}
-\begin{columns}[T]
-\begin{column}{0.5\linewidth}
+\begin{frame}[fragile]{The example as a simulation}
+\protect\phantomsection\label{the-example-as-a-simulation}
+\(50\) firms in each group, the same five periods, and noise with
+standard deviation \(0.05\) in each firm-period. Bacon's decomposition:
+
 \begin{center}
-\includegraphics[width=0.74\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/eff-const-1.pdf}
-\end{center}
-
-\begin{center}\footnotesize Constant: $\text{ATT}_1 = \text{ATT}_2$, $\Delta\text{ATT} = 0$\end{center}
-\end{column}
-
-\begin{column}{0.5\linewidth}
-\begin{center}
-\includegraphics[width=0.74\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/eff-dyn-1.pdf}
-\end{center}
-
-\begin{center}\footnotesize Dynamic: $\text{ATT}_2 > \text{ATT}_1$, $\Delta\text{ATT} > 0$\end{center}
-\end{column}
-\end{columns}
-
-\src{After Cunningham (2025), Figures 10.8 and 10.9.}
-
-\begin{itemize}
-\tightlist
-\item
-  Under parallel trends,
-  \(\hat\delta^{TWFE} = \text{VWATT} - \Delta\text{ATT}\). If effects
-  grow, TWFE is biased \textbf{toward zero}.
-\item
-  \(\text{VWATT} = 10\), \(\Delta\text{ATT} = 3\): estimate \(7\).
-  \(\Delta\text{ATT} = 11\): estimate \(-1\). \textbf{The sign flips.}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{The Baker simulation: the truth}
-\protect\phantomsection\label{the-baker-simulation-the-truth}
-\begin{center}
-\includegraphics[width=0.78\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/baker-raw-1.pdf}
+\includegraphics[width=0.5\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/toy-bacon-plot-1.pdf}
 \end{center}
 
 \begin{itemize}
 \tightlist
 \item
-  \(1{,}000\) firms, \(1980\)--\(2009\), four equal cohorts treated in
-  \(1986\), \(1992\), \(1998\), \(2004\). Same firms in both panels; the
-  vertical scales differ.
+  Each point is one \(2 \times 2\): its estimate and its weight. The
+  four are those of ``TWFE on the example'', up to noise.
 \item
-  Solid minus dashed (mean \(Y^0\)) is a cohort's ATT: a constant gap on
-  the left, a widening one on the right.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{The Baker simulation: two outcomes}
-\protect\phantomsection\label{the-baker-simulation-two-outcomes}
-\begin{itemize}
-\tightlist
+  Dotted line: TWFE, \(1.26\) (s.e. \(0.180\)). The truth is \(3.67\).
+  \\
 \item
-  \textbf{Constant} effects (left panel): \(10\), \(8\), \(6\), \(4\) by
-  cohort, forever.
+  The regression output shows the estimate and a small standard error.
+  Only the decomposition shows the \(-3\) inside it.
 \item
-  \textbf{Dynamic} effects (right panel): the same numbers,
-  \textbf{added again every year} treated.
-
-  \begin{itemize}
-  \tightlist
-  \item
-    The 1986 cohort: \(10\) in 1986, \(20\) in 1987, \ldots, \(240\) by
-    2009.
-  \item
-    The 2004 cohort: \(4\), \(8\), \ldots, \(24\) by 2009.
-  \end{itemize}
-\end{itemize}
-
-\vspace{0.4em}
-
-\begin{itemize}
-\tightlist
-\item
-  Every effect is positive. Every textbook assumption holds.
-\item
-  Question: what does the regression everyone runs return?
-\end{itemize}
-\end{frame}
-
-\begin{frame}{The Baker simulation: parameters and the regression}
-\protect\phantomsection\label{the-baker-simulation-parameters-and-the-regression}
-\begin{center}\scriptsize
-\begin{tabular}{lcccccc|c}
-\toprule
- & ATT(1986) & ATT(1992) & ATT(1998) & ATT(2004) & Simple & Group & $\hat\delta^{TWFE}$ (s.e.) \\
-\midrule
-Constant & 10 & 8 & 6 & 4 & 8 & 7 & $7.00$ ($0.027$) \\
-Dynamic & 125 & 76 & 39 & 14 & 82 & 63.5 & $\mathbf{-6.69}$ ($0.670$) \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{itemize}
-\tightlist
-\item
-  \emph{Simple ATT}: average over all treated firm-years. \emph{Group
-  ATT}: average of the four cohort averages. Both correct; they weight
-  the firm-years differently.
-\item
-  \textbf{Constant:} \(\Delta\text{ATT} = 0\), so only the variance
-  weights remain. The answer, \(7\), is a VWATT: causal, though not the
-  simple ATT. It equals the group ATT only because the four dates are
-  symmetric.
-\item
-  \textbf{Dynamic:} the regression returns \(\mathbf{-6.69}\) with a
-  \(t\)-statistic of \(10\). \textbf{The sign is wrong.}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{The Baker simulation: inside the coefficient}
-\protect\phantomsection\label{the-baker-simulation-inside-the-coefficient}
-Bacon's decomposition, computed by hand from group means, reproduces the
-coefficient exactly:
-
-\begin{center}\small
-\begin{tabular}{lcc}
-\toprule
- & Weight & Average $2 \times 2$ \\
-\midrule
-Earlier treated vs later control (not-yet-treated) & $0.50$ & $51.8$ \\
-Later treated vs earlier control (already-treated) & $0.50$ & $-65.2$ \\
-\midrule
-$0.50 \times 51.8 + 0.50 \times (-65.2)$ & & $-6.69$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{itemize}
-\tightlist
-\item
-  No never-treated group, so all \(12\) \(2 \times 2\)'s compare two
-  cohorts.
-\item
-  Half the weight sits on comparisons whose control was \textbf{already
-  treated and still climbing}. They average \(-65.2\).
-\end{itemize}
-\end{frame}
-
-\begin{frame}[fragile]{Why constant effects were harmless}
-\protect\phantomsection\label{why-constant-effects-were-harmless}
-\begin{itemize}
-\tightlist
-\item
-  Same decomposition, constant-effect outcome: the two halves average
-  \(8.4\) and \(5.6\).
-\item
-  A control whose effect does not move is just a level shift. The
-  subtraction removes it, as a fixed effect would.
-\item
-  With dynamic effects the control's outcome \textbf{keeps climbing},
-  and that climb is read as a counterfactual trend.
-\end{itemize}
-
-\vspace{0.4em}
-
-\begin{itemize}
-\tightlist
-\item
-  The weights are \textbf{observable}. Compute them for your design
-  before deciding whether TWFE is good enough.
-\item
-  Stata and R: \texttt{bacondecomp}.
+  \texttt{bacondecomp} (Stata and R) gives this plot and the table
+  behind it.
 \end{itemize}
 \end{frame}
 
@@ -1003,11 +651,11 @@ $0.50 \times 51.8 + 0.50 \times (-65.2)$ & & $-6.69$ \\
 \begin{itemize}
 \tightlist
 \item
-  Lecture 7 used the 2006 cohort against the never-treated. Now all
-  \(21\) adopting states, \(2005\)--\(2009\), plus \(29\) never
-  adopters.
+  Lecture 7 used the 2006 cohort and the never-treated states. Here we
+  use all \(21\) adopting states, \(2005\)--\(2009\), and the \(29\)
+  never adopters.
 \item
-  TWFE: \(\hat\delta = 0.082\) (\(0.059\)). The dotted line marks it.
+  TWFE: \(\hat\delta = 0.082\) (\(0.059\)), the dotted line.
 \end{itemize}
 \end{frame}
 
@@ -1031,35 +679,10 @@ Later treated vs earlier control (forbidden) & $0.03$ & $0.070$ \\
   \(25\) simple \(2 \times 2\)'s. The 2006-vs-never \(2 \times 2\) alone
   carries weight \(0.59\).
 \item
-  With a large never-treated group, the forbidden comparisons get little
-  weight and TWFE is close to the clean answer.
+  The never-treated group is large, so the forbidden comparisons get
+  little weight and TWFE is close to the clean comparisons.
 \item
-  That is \textbf{luck of the design}, not a property of the estimator.
-  Check it every time.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{A map of who is compared with whom}
-\protect\phantomsection\label{a-map-of-who-is-compared-with-whom}
-\begin{center}
-\includegraphics[width=0.56\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-forbidden-1.pdf}
-\end{center}
-
-\begin{itemize}
-\tightlist
-\item
-  Rows are groups, columns are periods. \textbf{Grey}: treated. White:
-  untreated.
-\item
-  A box is an average that enters the estimate, with its sign.
-  \textbf{Red}: the group whose effect is measured. \textbf{Blue}: its
-  control.
-\item
-  Here: the forbidden \(2 \times 2\). Every blue box is grey, so the
-  control is \textbf{already treated}.
-\item
-  The rest of the lecture redraws this map for each estimator, with one
-  target: \textbf{cohort 5 in period 6}.
+  This depends on the design. Run the decomposition every time.
 \end{itemize}
 \end{frame}
 
@@ -1068,18 +691,18 @@ Later treated vs earlier control (forbidden) & $0.03$ & $0.070$ \\
 \begin{itemize}
 \tightlist
 \item
-  Under staggered adoption, TWFE is a weighted average of \textbf{every}
-  \(2 \times 2\) in the data, weighted by group size and treatment
+  Under staggered adoption, TWFE is a weighted average of every
+  \(2 \times 2\) in the data. The weights are group size times treatment
   variance.
 \item
-  Some of those \(2 \times 2\)'s use an \textbf{already-treated}
-  control. They subtract the control's own growing effect: \[
-  \operatorname{plim}\hat\delta^{TWFE} = \text{VWATT} + \text{VWPT} - \Delta\text{ATT}.
-  \]
+  Some \(2 \times 2\)'s use an \textbf{already-treated} control and
+  subtract the growth in its effect.
 \item
-  Baker simulation: all effects positive, parallel trends exact. True
-  simple ATT \(82\); TWFE \(-6.69\). Weight \(0.50\) on forbidden
-  comparisons averaging \(-65.2\).
+  So TWFE needs parallel trends \textbf{and} effects that are constant
+  over time.
+\item
+  Three-group example: truth \(3.67\), TWFE \(1.25\); without N,
+  \(-1.00\).
 \end{itemize}
 
 \vspace{0.4em}
@@ -1087,7 +710,7 @@ Later treated vs earlier control (forbidden) & $0.03$ & $0.070$ \\
 \begin{itemize}
 \tightlist
 \item
-  Next: estimators that \textbf{never} make the forbidden comparison.
+  Next: estimators that never use an already-treated control.
 \end{itemize}
 \end{frame}
 
@@ -1099,7 +722,7 @@ Later treated vs earlier control (forbidden) & $0.03$ & $0.070$ \\
 \tightlist
 \item
   TWFE asks for \textbf{one} \(\delta\) and lets OLS decide how to
-  average. CS reverses the order:
+  average. Callaway and Sant'Anna (CS) reverse the order:
 
   \begin{enumerate}
   \tightlist
@@ -1118,30 +741,49 @@ Later treated vs earlier control (forbidden) & $0.03$ & $0.070$ \\
   \(g\) is the date of first treatment: what Section 1 called \(k\) or
   \(l\).
 \item
-  Example: \(\text{ATT}(1992, 1995)\) is the effect on firms treated in
-  1992, measured in 1995, their fourth treated year.
-\item
-  Useful when effects depend on adoption date, change with time since
-  treatment, or vary with macro conditions.
+  On the example: \(\text{ATT}(2, 3)\) is the effect on group E, first
+  treated in period 2, measured in period 3. The truth is \(4\).
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Each \(\text{ATT}(g,t)\) is a \(2 \times 2\) you would
-choose by hand}
-\protect\phantomsection\label{each-textattgt-is-a-2-times-2-you-would-choose-by-hand}
-Cohort \(g\) from its baseline \(g - 1\) to \(t\), against units
-\textbf{untreated in both periods}. For \(\text{ATT}(1992, 1995)\) in
-the Baker data:
+\begin{frame}{Callaway and Sant'Anna on the example: two of the six}
+\protect\phantomsection\label{callaway-and-santanna-on-the-example-two-of-the-six}
+\begin{center}
+\includegraphics[width=0.88\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-cs-1.pdf}
+\end{center}
 
+\begin{itemize}
+\tightlist
+\item
+  Each \(\text{ATT}(g,t)\): group \(g\) from its baseline \(g - 1\) to
+  \(t\), against the groups \textbf{untreated in period} \(t\).
+\item
+  \textbf{Left.} In period 3, L is still untreated, so L and N are both
+  controls: \((17 - 11) - (28 - 26) = 4\).
+\item
+  \textbf{Right.} In period 5, L has been treated and drops out. Only N
+  is left: \((23 - 11) - (35 - 31) = 8\).
+\item
+  You choose the control: all groups \textbf{not yet treated} in period
+  \(t\) (as drawn), or the \textbf{never-treated} group N only.
+\end{itemize}
+
+\label{map-cs}
+\end{frame}
+
+\begin{frame}{All six \(\text{ATT}(g,t)\), by hand}
+\protect\phantomsection\label{all-six-textattgt-by-hand}
 \begin{center}\small
-\begin{tabular}{lccl}
+\begin{tabular}{clllcc}
 \toprule
-Cohort & 1991 (baseline) & 1995 & Role \\
+$(g, t)$ & & Treated group's change & Control & Control's change & $\text{ATT}(g,t)$ \\
 \midrule
-1986 & treated & treated & already treated: \textbf{excluded} \\
-1992 & untreated & treated & the treated group \\
-1998 & untreated & untreated & control (not yet treated) \\
-2004 & untreated & untreated & control (not yet treated) \\
+$(2, 2)$ & E in period 2 & $14 - 11 = 3$ & L and N & $1$ & $2$ \\
+$(2, 3)$ & E in period 3 & $17 - 11 = 6$ & L and N & $2$ & $4$ \\
+$(2, 4)$ & E in period 4 & $20 - 11 = 9$ & N & $3$ & $6$ \\
+$(2, 5)$ & E in period 5 & $23 - 11 = 12$ & N & $4$ & $8$ \\
+$(4, 4)$ & L in period 4 & $25 - 23 = 2$ & N & $1$ & $1$ \\
+$(4, 5)$ & L in period 5 & $26 - 23 = 3$ & N & $2$ & $1$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1149,63 +791,38 @@ Cohort & 1991 (baseline) & 1995 & Role \\
 \begin{itemize}
 \tightlist
 \item
-  \(\widehat{\text{ATT}}(1992, 1995) = 32.02\); the truth is
-  \(8 \times 4 = 32\).
+  Every one is exactly the true effect. E is never a control once it is
+  treated.
 \item
-  Controls are either \textbf{never-treated} or
-  \textbf{not-yet-treated}. Never a unit that is already treated.
+  The change is always measured from \(g - 1\), the last period before
+  treatment: period 1 for E, period 3 for L.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Callaway and Sant'Anna on the map: \(\text{ATT}(5, 6)\)}
-\protect\phantomsection\label{callaway-and-santanna-on-the-map-textatt5-6}
-\begin{center}
-\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-cs-1.pdf}
-\end{center}
-
-\begin{itemize}
-\tightlist
-\item
-  Four averages: cohort 5 and its control, in period 6 and in the
-  baseline period \(4 = g - 1\).
-\item
-  Left: the never-treated group only. Right: every group still untreated
-  in period 6, so cohort 7 joins.
-\item
-  Cohort 7 leaves the control once it is treated. It helps with
-  \(\text{ATT}(5, 6)\), not with \(\text{ATT}(5, 7)\).
-\item
-  No blue box is ever grey. Cohort 3 is not used.
-\end{itemize}
-
-\label{map-cs}
-\end{frame}
-
-\begin{frame}{With covariates, and the assumptions}
-\protect\phantomsection\label{with-covariates-and-the-assumptions}
-Each \(2 \times 2\) becomes one of 8a's estimators: IPW, outcome
-regression or doubly robust. The IPW version, with \(C = 1\) for the
-controls and the score \(p_g(X) = \Pr(G_g = 1 \mid X, G_g + C = 1)\): \[
-\text{ATT}(g,t) = \mathbb{E}\!\left[\left(\frac{G_g}{\mathbb{E}[G_g]} - \frac{\frac{p_g(X) C}{1 - p_g(X)}}{\mathbb{E}\!\left[\frac{p_g(X) C}{1 - p_g(X)}\right]}\right)\big(Y_t - Y_{g-1}\big)\right].
-\] This is 8a's ``Estimator 1'' with \(D = G_g\) and
-\(\Delta Y = Y_t - Y_{g-1}\). The assumptions:
-
+\begin{frame}{The assumptions, and covariates}
+\protect\phantomsection\label{the-assumptions-and-covariates}
 \begin{enumerate}
 \tightlist
 \item
-  \textbf{Absorbing} treatment: once on, always on.
+  Treatment \textbf{stays on} (absorbing): once treated, always treated.
 \item
   \textbf{No anticipation.}
 \item
-  \textbf{Parallel trends}, given \(X\), between cohort \(g\) and the
+  \textbf{Parallel trends}, given \(X\), between group \(g\) and the
   chosen controls.
 \item
-  \textbf{Overlap}: \(p_g(X) < 1\), so every treated unit has comparable
-  controls.
+  \textbf{Overlap}: the propensity score \(p_g(X)\) is below \(1\), so
+  every treated unit has comparable controls.
 \end{enumerate}
 
-The score is re-estimated for every cohort (\(\hat p_g\)), because the
-pool of untreated controls shrinks.
+\vspace{0.4em}
+
+With covariates, each \(2 \times 2\) becomes one of 8a's estimators:
+IPW, outcome regression or doubly robust. The treated group is group
+\(g\) and the outcome is the change \(Y_t - Y_{g-1}\).
+
+The score is estimated again for every group (\(\hat p_g\)), because the
+pool of untreated controls shrinks. The IPW formula is in the backup.
 \end{frame}
 
 \begin{frame}[fragile]{Aggregation: the weights are yours}
@@ -1216,12 +833,12 @@ valid parameter:
 \begin{center}\small
 \begin{tabular}{lll}
 \toprule
-Parameter & Averages $\text{ATT}(g,t)$ over & Answers \\
+Parameter & Averages $\text{ATT}(g,t)$ over & On the example \\
 \midrule
-Simple ATT & all post-treatment $(g,t)$, by size & average effect on treated unit-years \\
-Group ATT & $t \ge g$ within cohort, then cohorts & average effect per adopting cohort \\
-Event study $\theta(\ell)$ & cohorts at the same $\ell = t - g$ & how effects evolve with exposure \\
-Calendar $\theta(t)$ & cohorts treated by $t$ & effect in a given year \\
+Simple ATT & all post-treatment $(g,t)$ & $(2 + 4 + 6 + 8 + 1 + 1)/6 = 3.67$, the truth \\
+Group ATT & $t \ge g$ within each group & E: $(2 + 4 + 6 + 8)/4 = 5$. \ L: $(1 + 1)/2 = 1$ \\
+Event study $\theta(\ell)$ & groups at the same $\ell = t - g$ & $\ell = 0, 1, 2, 3$: \ $1.5, \ 2.5, \ 6, \ 8$ \\
+Calendar $\theta(t)$ & groups treated by period $t$ & $t = 2, 3, 4, 5$: \ $2, \ 4, \ 3.5, \ 4.5$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1229,172 +846,56 @@ Calendar $\theta(t)$ & cohorts treated by $t$ & effect in a given year \\
 \begin{itemize}
 \tightlist
 \item
-  Compare TWFE: one average, weights set by treatment variance, some of
-  it from forbidden comparisons.
+  TWFE is one average, \(1.25\) here. Its weights come from treatment
+  variance, and some of them from forbidden comparisons.
 \item
   Here the weights are written down \textbf{before} estimation and have
   a meaning.
 \item
-  Inference: cluster where treatment is assigned. \texttt{did} and
-  \texttt{csdid} use a bootstrap and give one band for the
-  \textbf{whole} event-study path rather than point by point (the
-  default in \texttt{csdid} 2.0).
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Which group-time ATTs exist}
-\protect\phantomsection\label{which-group-time-atts-exist}
-Baker data, dynamic effects. Entries are the \textbf{true}
-\(\text{ATT}(g,t)\). One is estimable only while some unit is still
-untreated at \(t\):
-
-\begin{center}\scriptsize
-\begin{tabular}{lccccc}
-\toprule
-Year & $g = 1986$ & $g = 1992$ & $g = 1998$ & $g = 2004$ & Untreated control? \\
-\midrule
-1985 & 0 & 0 & 0 & 0 & yes \\
-1986 & 10 & 0 & 0 & 0 & yes \\
-1992 & 70 & 8 & 0 & 0 & yes \\
-1998 & 130 & 56 & 6 & 0 & yes \\
-2003 & 180 & 96 & 36 & 0 & yes \\
-2004 & 190 & 104 & 42 & 4 & \textbf{no} \\
-2009 & 240 & 144 & 72 & 24 & \textbf{no} \\
-\midrule
-ATT($g$), all years & 125 & 76 & 39 & 14 & \\
-ATT($g$), feasible years & 95 & 52 & 21 & -- & \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{itemize}
-\tightlist
-\item
-  From 2004 everyone is treated. The 2004 cohort exists only as a
-  control.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{What the data can and cannot tell you}
-\protect\phantomsection\label{what-the-data-can-and-cannot-tell-you}
-\begin{itemize}
-\tightlist
-\item
-  Feasible simple ATT \(68.3\) and feasible group ATT \(56\), against
-  \(82\) and \(63.5\) using every treated year.
-\item
-  The gap is not estimator bias. The late, large effects are not
-  identified by \textbf{any} honest comparison: there is no one left to
-  compare with.
-\item
-  TWFE used those years anyway, through forbidden comparisons. That is
-  where its answer came from.
-\end{itemize}
-
-\vspace{0.4em}
-
-\begin{itemize}
-\tightlist
-\item
-  A general lesson: an honest estimator may target a \textbf{smaller}
-  parameter than you hoped. Say which one.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{One group-time ATT by hand, then all of them}
-\protect\phantomsection\label{one-group-time-att-by-hand-then-all-of-them}
-\(\text{ATT}(1986, 1986)\): the 1986 cohort's change from 1985 to 1986,
-less the change for firms not yet treated in 1986 (the 1992, 1998 and
-2004 cohorts): \[
-\widehat{\text{ATT}}(1986,1986) = (\bar y_{1986}^{\,g=1986} - \bar y_{1985}^{\,g=1986}) - (\bar y_{1986}^{\,C} - \bar y_{1985}^{\,C}) = 10.03 \qquad (\text{truth } 10).
-\]
-
-\begin{itemize}
-\tightlist
-\item
-  Four averages and three subtractions. With covariates they become four
-  \emph{weighted} averages.
-\item
-  That is the whole estimator; the package only loops over \((g, t)\).
-\end{itemize}
-\end{frame}
-
-\begin{frame}[fragile]{All \(36\) feasible group-time ATTs, aggregated}
-\protect\phantomsection\label{all-36-feasible-group-time-atts-aggregated}
-\begin{center}\small
-\begin{tabular}{lccc}
-\toprule
- & Estimate & Feasible truth & Full truth \\
-\midrule
-Simple ATT: mean over $(g,t)$ & $68.34$ & $68.33$ & $82$ \\
-Group ATT: mean of ATT($g$) & $56.00$ & $56$ & $63.5$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{itemize}
-\tightlist
-\item
-  ATT(\(g\)) by cohort: \(95.0\), \(52.0\), \(21.0\), against \(95\),
-  \(52\), \(21\).
-\item
-  TWFE said \(-6.69\). Same data, same assumptions; the only change is
-  which comparisons are allowed.
-\item
   Stata (\texttt{csdid} 2.0):
-  \texttt{csdid\ y,\ ivar(id)\ time(year)\ gvar(treat\_date)}.
-  Not-yet-treated controls are the default. R: \texttt{did::att\_gt}.
+  \texttt{csdid\ y,\ ivar(id)\ time(t)\ gvar(first)}, then
+  \texttt{estat\ simple}, \texttt{estat\ group}, \texttt{estat\ event},
+  \texttt{estat\ calendar}. Not-yet-treated controls are the default. R:
+  \texttt{did::att\_gt}.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Event studies from building blocks}
-\protect\phantomsection\label{event-studies-from-building-blocks}
+\begin{frame}{The event study on the example}
+\protect\phantomsection\label{the-event-study-on-the-example}
 \begin{center}
-\includegraphics[width=0.76\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/baker-es-1.pdf}
+\includegraphics[width=0.74\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/toy-es-1.pdf}
 \end{center}
 
 \begin{itemize}
 \tightlist
 \item
-  Average the group-time ATTs by \textbf{relative time}
-  \(\ell = t - g\). Years to 2003, so the 2004 cohort is the untreated
-  control.
+  The event study averages the \(\text{ATT}(g,t)\) with the same
+  \(\ell = t - g\).
+\item
+  From \(\ell = 1\) to \(\ell = 2\) it jumps from \(2.5\) to \(6\). E's
+  effect rises by \(2\); the rest of the jump is L leaving the average.
+  \textbf{Moving along the axis changes who is averaged.}
+\item
+  A \textbf{balanced} event study averages only the groups observed that
+  long after treatment.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Reading the event study}
-\protect\phantomsection\label{reading-the-event-study}
-\begin{itemize}
-\tightlist
-\item
-  CS sits on the truth.
+\begin{frame}{Without a never-treated group}
+\protect\phantomsection\label{without-a-never-treated-group}
+Drop N from the example. From period 4 on, every group is treated.
 
-  \begin{itemize}
-  \tightlist
-  \item
-    At \(\ell = 0\) all three cohorts contribute:
-    \((10 + 8 + 6)/3 = 8\).
-  \item
-    At \(\ell = 6\) only 1986 and 1992 remain: \((70 + 56)/2 = 63\).
-  \end{itemize}
-\item
-  The staircase is real, but partly a \textbf{composition effect}: later
-  lags are early adopters' effects.
-\item
-  Moving right along the axis changes both the time since treatment and
-  \textbf{who is averaged}.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Castle doctrine, all cohorts: CS against TWFE}
-\protect\phantomsection\label{castle-doctrine-all-cohorts-cs-against-twfe}
 \begin{center}\small
-\begin{tabular}{lcccccccc}
+\begin{tabular}{clcll}
 \toprule
- & Static & $\ell=-3$ & $\ell=-2$ & $\ell=0$ & $\ell=1$ & $\ell=2$ & $\ell=3$ & $\ell=4$ \\
+$(g, t)$ & & True effect & Untreated control in period $t$ & Estimate \\
 \midrule
-TWFE & $0.082$ & $0.054$ & $0.059$ & $0.092$ & $0.106$ & $0.115$ & $0.110$ & $0.084$ \\
-CS, never-treated & $0.110$ & $0.057$ & $0.058$ & $0.097$ & $0.112$ & $0.112$ & $0.137$ & $0.093$ \\
+$(2, 2)$ & E in period 2 & $2$ & L & $2$ \\
+$(2, 3)$ & E in period 3 & $4$ & L & $4$ \\
+$(2, 4)$ & E in period 4 & $6$ & none & not estimable \\
+$(2, 5)$ & E in period 5 & $8$ & none & not estimable \\
+$(4, 4)$ & L in period 4 & $1$ & none: E is already treated & not estimable \\
+$(4, 5)$ & L in period 5 & $1$ & none: E is already treated & not estimable \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1402,38 +903,15 @@ CS, never-treated & $0.110$ & $0.057$ & $0.058$ & $0.097$ & $0.112$ & $0.112$ & 
 \begin{itemize}
 \tightlist
 \item
-  CS: \(20\) group-time ATTs against the \(29\) never-adopting states,
-  weighted by cohort size (\(1, 13, 4, 2, 1\) states). Each uses the
-  fixed baseline \(g-1\).
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Castle doctrine: why the static numbers differ}
-\protect\phantomsection\label{castle-doctrine-why-the-static-numbers-differ}
-\begin{itemize}
-\tightlist
+  Callaway and Sant'Anna report the two they can estimate. Their
+  average, \(3\), is right for E in periods 2 and 3. It says nothing
+  about the other four effects.
 \item
-  Static CS: \(11\) percent. TWFE: \(8\) percent.
+  TWFE on the same data gave \(-1.00\). It uses periods 4 and 5 through
+  the forbidden comparison.
 \item
-  Not the forbidden comparisons: TWFE's clean treated-vs-never
-  \(2 \times 2\)'s alone average \(0.088\).
-\item
-  The rest is \textbf{weighting and baseline}:
-
-  \begin{itemize}
-  \tightlist
-  \item
-    TWFE weights cohorts by treatment variance and compares \emph{all}
-    post years with \emph{all} pre years;
-  \item
-    CS weights by cohort size and differences each year from \(g - 1\).
-  \end{itemize}
-\item
-  The event-study coefficients barely move. Here the two agree on the
-  story.
-\item
-  In Baker, Larcker and Wang's replications they did not. You cannot
-  know which case you are in without looking.
+  An estimator that refuses bad comparisons may cover fewer effects than
+  you wanted. Say which ones your estimate covers.
 \end{itemize}
 \end{frame}
 
@@ -1441,10 +919,10 @@ CS, never-treated & $0.110$ & $0.057$ & $0.058$ & $0.097$ & $0.112$ & $0.112$ & 
 
 \begin{frame}{The TWFE event study and its three assumptions}
 \protect\phantomsection\label{the-twfe-event-study-and-its-three-assumptions}
-The canonical event study under differential timing, with \(E_i\) the
+The canonical event study under differential timing, with \(G_i\) the
 date unit \(i\) is first treated: \[
-Y_{it} = \alpha_i + \lambda_t + \sum_{\ell \ne -1}\mu_\ell\,\mathbf{1}\{t - E_i = \ell\} + \varepsilon_{it}.
-\]
+Y_{it} = \alpha_i + \lambda_t + \sum_{\ell \ne -1}\mu_\ell\,\mathbf{1}\{t - G_i = \ell\} + \varepsilon_{it}.
+\] A \textbf{cohort} is the group of units with the same date \(G_i\).
 
 For \(\hat\mu_\ell\) to mean ``the effect \(\ell\) periods after
 treatment'', three things must hold:
@@ -1463,45 +941,26 @@ treatment'', three things must hold:
 \begin{itemize}
 \tightlist
 \item
-  Dynamics are fine. What is not fine is cohorts with \textbf{different}
-  dynamics: early adopters' effects growing faster, say.
+  Effects may change with time since treatment. The third assumption
+  fails when the path \textbf{differs across cohorts}, for example when
+  early adopters' effects grow faster.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The TWFE event study on the Baker data}
-\protect\phantomsection\label{the-twfe-event-study-on-the-baker-data}
-\begin{center}
-\includegraphics[width=0.76\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/baker-es-twfe-1.pdf}
-\end{center}
-
-\begin{itemize}
-\tightlist
-\item
-  Same data as ``Event studies from building blocks'', now with the
-  regression above.
-\item
-  TWFE shows a falling ``pre-trend'' and effects near zero. Neither
-  exists. The next slides explain why.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{A two-cohort example: six averages, six parameters}
-\protect\phantomsection\label{a-two-cohort-example-six-averages-six-parameters}
-Three periods (\(t = 0, 1, 2\)). Cohort 1 is treated in period 1, cohort
-2 in period 2. With no never-treated group, \textbf{two} relative
-periods must be left out: \(\ell = -1\), the usual baseline, and here
-\(\ell = +1\). Dummies for \(\ell \in \{-2, 0\}\) remain. The regression
-says each cohort-period average is:
+\begin{frame}{The TWFE event study on the example}
+\protect\phantomsection\label{the-twfe-event-study-on-the-example}
+Run the regression above on the 15 numbers. The truth before treatment
+is zero.
 
 \begin{center}\small
-\begin{tabular}{lccc}
+\begin{tabular}{lcccccc}
 \toprule
- & $t = 0$ & $t = 1$ & $t = 2$ \\
+Periods since treatment, $\ell$ & $-3$ & $-2$ & $0$ & $1$ & $2$ & $3$ \\
 \midrule
-Cohort 1 & $\alpha_1 + \lambda_0$ & $\alpha_1 + \lambda_1 + \mu_0$ & $\alpha_1 + \lambda_2$ \\
- & {\footnotesize $\ell = -1$, baseline} & {\footnotesize $\ell = 0$} & {\footnotesize $\ell = +1$, left out} \\[3pt]
-Cohort 2 & $\alpha_2 + \lambda_0 + \mu_{-2}$ & $\alpha_2 + \lambda_1$ & $\alpha_2 + \lambda_2 + \mu_0$ \\
- & {\footnotesize $\ell = -2$} & {\footnotesize $\ell = -1$, baseline} & {\footnotesize $\ell = 0$} \\
+TWFE event study & $1.11$ & $0.95$ & $1.67$ & $2.55$ & $5.40$ & $7.84$ \\
+Truth & $0$ & $0$ & $1.5$ & $2.5$ & $6$ & $8$ \\
+\midrule
+Groups observed & L & L & E, L & E, L & E & E \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1509,97 +968,44 @@ Cohort 2 & $\alpha_2 + \lambda_0 + \mu_{-2}$ & $\alpha_2 + \lambda_1$ & $\alpha_
 \begin{itemize}
 \tightlist
 \item
-  Six averages \(\bar y_{e,t}\) and six free parameters (set
-  \(\lambda_0 = 0\)). The regression fits every average
-  \textbf{exactly}.
+  The regression reports a pre-trend of about \(1\). Parallel trends
+  holds exactly in these data.
 \item
-  So \(\hat\mu_{-2}\) can be solved for by hand, and we can see which
-  averages it uses.
+  After treatment it is too high at \(\ell = 0, 1\) and too low at
+  \(\ell = 2, 3\).
+\item
+  The truth is the average effect of the groups observed at each
+  \(\ell\): at \(\ell = 0\), \((2 + 1)/2 = 1.5\).
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Solving for \(\hat\mu_{-2}\)}
-\protect\phantomsection\label{solving-for-hatmu_-2}
-\begin{itemize}
-\tightlist
-\item
-  Cohort 2's row: its change back from the baseline, corrected for the
-  time effect. \[
-  \hat\mu_{-2} = (\bar y_{2,0} - \bar y_{2,1}) + (\hat\lambda_1 - \hat\lambda_0).
-  \]
-\item
-  A clean design takes \(\hat\lambda_1 - \hat\lambda_0\) from a group
-  untreated in both periods. Here there is none. Cohort 1's row gives it
-  only together with \(\hat\mu_0\): \[
-  \hat\lambda_1 - \hat\lambda_0 = (\bar y_{1,1} - \bar y_{1,0}) - \hat\mu_0 .
-  \]
-\item
-  And \(\hat\mu_0\) needs the time effect to period 2, which only cohort
-  1's \textbf{left-out} period supplies: \[
-  \hat\mu_0 = \tfrac12\big[(\bar y_{1,1} - \bar y_{1,0}) + (\bar y_{2,2} - \bar y_{2,1}) - (\bar y_{1,2} - \bar y_{1,0})\big].
-  \]
-\item
-  Substitute: \[
-  \hat\mu_{-2} = (\bar y_{2,0} - \bar y_{2,1}) + \tfrac12(\bar y_{1,1} - \bar y_{1,0}) - \tfrac12(\bar y_{2,2} - \bar y_{2,1}) + \tfrac12(\bar y_{1,2} - \bar y_{1,0}).
-  \]
-\end{itemize}
-\end{frame}
-
-\begin{frame}{The two-cohort example: what is inside \(\hat\mu_{-2}\)}
-\protect\phantomsection\label{the-two-cohort-example-what-is-inside-hatmu_-2}
-Write each average as an untreated outcome plus an effect:
-\(\bar y_{e,t} = \bar Y^0_{e,t} + \text{CATT}_{e,\,t-e}\). Here
-\(\text{CATT}_{e,\ell}\) is the effect on cohort \(e\), \(\ell\) periods
-after treatment: Section 2's \(\text{ATT}(g, g + \ell)\) with \(e = g\).
-Under parallel trends the \(Y^0\) parts of the four changes cancel,
-leaving \[
-\hat\mu_{-2} = \underbrace{\text{CATT}_{2,-2}}_{\text{own}} + \underbrace{\tfrac12\text{CATT}_{1,0} - \tfrac12\text{CATT}_{2,0}}_{\text{other included}} + \underbrace{\tfrac12\text{CATT}_{1,1} - \text{CATT}_{1,-1} - \tfrac12\text{CATT}_{2,-1}}_{\text{excluded}}.
-\]
+\begin{frame}{Why: one path forced on two groups}
+\protect\phantomsection\label{why-one-path-forced-on-two-groups}
+\begin{center}
+\includegraphics[width=0.88\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/toy-sa-1.pdf}
+\end{center}
 
 \begin{itemize}
 \tightlist
 \item
-  A \textbf{pre-period} coefficient, built from six cohort-period
-  effects, three of them \textbf{post-treatment}.
+  E's effect grows (red) and L's is flat (blue). The regression has one
+  coefficient for each \(\ell\), shared by both groups, so it fits
+  \textbf{one} path (black, left).
 \item
-  Now switch on the three assumptions one at a time.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Switching on the assumptions}
-\protect\phantomsection\label{switching-on-the-assumptions}
-\begin{itemize}
-\tightlist
+  That path is too high for L after treatment: \(1.67\) and \(2.55\)
+  against \(1\) and \(1\). The regression offsets this by lowering L's
+  baseline, so L's earlier periods look too high.
 \item
-  \textbf{Parallel trends} makes every term a causal effect rather than
-  a trend difference.
-\item
-  \textbf{No anticipation} deletes the three pre-period terms.
-\item
-  \textbf{Homogeneous profiles} make
-  \(\text{CATT}_{1,0} = \text{CATT}_{2,0}\), so the middle cancels.
-\end{itemize}
-
-\vspace{0.4em}
-
-\begin{itemize}
-\tightlist
-\item
-  What survives is \(\tfrac12\text{CATT}_{1,1}\): a ``pre-trend'' made
-  of a \textbf{post-treatment effect from an excluded period}.
-\item
-  Nobody excludes a post period on purpose. Software does it when no
-  unit is untreated: fixest dropped \(\ell \ge 12\) in the Baker figure.
-  Binning distant lags into the reference group does it too.
-\item
-  With heterogeneous profiles the middle term survives as well.
+  The pre-trend is built only from the gap between the two paths at
+  \(\ell = 0\) and \(1\): \(2 - 1 = 1\) and \(4 - 1 = 3\). With equal
+  paths it would be zero.
 \end{itemize}
 \end{frame}
 
 \begin{frame}{Contamination: the general result}
 \protect\phantomsection\label{contamination-the-general-result}
-Sun and Abraham (2021) show that every TWFE event-study coefficient has
-the same three parts:
+Sun and Abraham (2021): every TWFE event-study coefficient has three
+parts (a two-cohort case is solved in the backup).
 
 \[
 \hat\mu_\ell = \underbrace{\sum_e w^{\ell}_{e,\ell}\,\text{CATT}_{e,\ell}}_{\text{own period: sum to } 1} +
@@ -1610,45 +1016,20 @@ the same three parts:
 \begin{itemize}
 \tightlist
 \item
-  Check it on the example: own \(1\); other included
-  \(\tfrac12 - \tfrac12 = 0\); excluded
-  \(\tfrac12 - 1 - \tfrac12 = -1\).
+  \(\text{CATT}_{e,\ell}\): the effect on cohort \(e\), \(\ell\) periods
+  after treatment. Section 2's \(\text{ATT}(g, t)\) with \(g = e\),
+  \(t = e + \ell\).
+\item
+  On the example, the coefficients for \(\ell = -3, -2\) picked up E's
+  effect minus L's at \(\ell = 0, 1\): other included periods, with
+  weights that sum to zero.
 \item
   Weights that sum to zero must contain negatives: the coefficient for
   \(\ell = -2\) can contain effects from \(\ell = +5\).
 \item
-  \textbf{Contamination}: the same disease as in any regression with
-  several treatment dummies (Goldsmith-Pinkham, Hull and Kolesár 2024).
-\end{itemize}
-\end{frame}
-
-\begin{frame}{What went wrong in the Baker figure}
-\protect\phantomsection\label{what-went-wrong-in-the-baker-figure}
-\begin{itemize}
-\tightlist
-\item
-  The TWFE event study, as usually run, gives the 2004 cohort lead
-  dummies too. No unit is left as a reference.
-\item
-  Relative time is then collinear with the fixed effects, and fixest
-  \textbf{silently drops \(\ell = 12, \dots, 17\)}.
-\item
-  Those dropped post periods are \textbf{excluded periods}: they load
-  onto every other coefficient. Hence the falling ``pre-trend'' and the
-  near-zero effects.
-\end{itemize}
-
-\vspace{0.4em}
-
-\begin{itemize}
-\tightlist
-\item
-  Code the 2004 cohort as never treated and TWFE is identified: leads
-  \(2.0\) to \(0.4\), \(\hat\mu_0 = 9.0\), \(\hat\mu_{6} = 61.5\),
-  against \(8\) and \(63\).
-\item
-  Contaminated, but mildly. Most of the damage in the figure came from
-  the dropped periods.
+  This is \textbf{contamination}, the same problem as in any regression
+  with several treatment dummies (Goldsmith-Pinkham, Hull and Kolesár
+  2024).
 \end{itemize}
 \end{frame}
 
@@ -1673,40 +1054,39 @@ the same three parts:
 \begin{itemize}
 \tightlist
 \item
-  On the Baker data, with the 2004 cohort as control, it gives
-  \(\hat\mu_0 = 8.0\) and \(\hat\mu_6 = 63.0\): the truth, \(8\) and
-  \(63\). R: \texttt{fixest::sunab(cohort,\ period)}; Stata:
+  On the example it gives \(0, 0, 1.5, 2.5, 6, 8\), the truth: the right
+  panel of ``Why: one path forced on two groups''.
+\item
+  R: \texttt{fixest::sunab(cohort,\ period)}. Stata:
   \texttt{eventstudyinteract}.
 \item
-  The key difference from CS is the control: \textbf{not} the
-  not-yet-treated.
-\item
-  CS and SA are the same building blocks with different default controls
-  and aggregations. If they disagree, parallel trends holds for one
-  control group and not the other: a fact about your design.
+  If CS and Sun and Abraham (SA) disagree, the not-yet-treated and the
+  never-treated groups are on different trends. Find out why before
+  choosing.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Sun and Abraham on the map: \(\text{CATT}_{5,1}\)}
-\protect\phantomsection\label{sun-and-abraham-on-the-map-textcatt_51}
+\begin{frame}{Sun and Abraham on the example}
+\protect\phantomsection\label{sun-and-abraham-on-the-example}
 \begin{center}
-\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-sa-1.pdf}
+\includegraphics[width=0.88\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-sa-1.pdf}
 \end{center}
 
 \begin{itemize}
 \tightlist
 \item
-  Cohort 5 one period after treatment (\(\ell = 1\)) is period 6. The
-  baseline \(\ell = -1\) is period 4.
+  E one period after treatment (\(\ell = 1\)) is period 3. The baseline
+  \(\ell = -1\) is period 1.
 \item
-  Left: the same four averages as CS with never-treated controls. In a
-  balanced panel without covariates, the same number.
+  \textbf{Left.} SA use N only: \((17 - 11) - (33 - 31) = 4\). L is
+  still untreated in period 3, and SA leave it out.
 \item
-  Cohort 7 is still untreated in period 6, and SA leaves it out all the
-  same.
+  \textbf{Right.} CS with not-yet-treated controls add L. Here both give
+  \(4\). With never-treated controls, no covariates and a balanced
+  panel, CS and SA are the same number.
 \item
-  Right: with no never-treated group, the last cohort is the control.
-  Its own effect, and anything in periods 7 and 8, cannot be estimated.
+  With no never-treated group, SA use the last group to be treated.
+  Without N that is L, and nothing in periods 4 and 5 can be estimated.
 \end{itemize}
 
 \label{map-sa}
@@ -1715,47 +1095,43 @@ the same three parts:
 \section{4. de Chaisemartin and
 D'Haultfoeuille}\label{de-chaisemartin-and-dhaultfoeuille}
 
-\begin{frame}[fragile]{Negative weights on unit-time effects}
-\protect\phantomsection\label{negative-weights-on-unit-time-effects}
+\begin{frame}{Negative weights on treated observations}
+\protect\phantomsection\label{negative-weights-on-treated-observations}
 \begin{itemize}
 \tightlist
 \item
-  dCDH diagnose the same disease one level down. TWFE is a weighted sum
-  of \textbf{the effect on every treated observation}, and some weights
-  are \textbf{negative}.
+  de Chaisemartin and D'Haultfoeuille (dCDH) write TWFE in terms of
+  single observations instead of \(2 \times 2\)'s. TWFE is a weighted
+  sum of \textbf{the effect on every treated observation}, and some
+  weights are \textbf{negative}.
 \item
-  Which observations? Mostly long-treated units in heavily treated
-  periods: exactly the already-treated controls of Section 1.
+  If all effects are equal, the weights sum to one and TWFE returns that
+  effect. Negative weights matter when effects differ.
 \item
-  A negative weight means a \emph{larger} effect for that observation
-  \emph{lowers} the coefficient. In ``The forbidden comparison in
-  numbers'', \(k\)'s effects of \(30\) and \(40\) entered with a minus
-  sign.
-\item
-  If you must report TWFE, report the share of negative weights (Stata:
-  \texttt{twowayfeweights}).
-\item
-  Bacon's weights are all positive and dCDH's are not. Both are right:
-  Bacon weights \(2 \times 2\) \emph{comparisons}; dCDH weight
-  \emph{treatment effects}.
+  Bacon's weights are all positive because they are on \(2 \times 2\)
+  comparisons. dCDH's are on the effects of individual treated
+  observations. The slide after next shows both.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Negative weights in the Baker data}
-\protect\phantomsection\label{negative-weights-in-the-baker-data}
-Each treated firm-year gets the weight
-\(w_{it} = \tilde D_{it} \big/ \sum_{D_{it} = 1}\tilde D_{it}\), with
-\(\tilde D\) the demeaned treatment of Section 1. The weights sum to
-\(1\).
+\begin{frame}{Negative weights on the example}
+\protect\phantomsection\label{negative-weights-on-the-example}
+Each treated observation gets the weight
+\(w_{gt} = \tilde D_{gt} \big/ \sum \tilde D_{gt}\), with
+\(\tilde D_{gt} = D_{gt} - \bar D_g - \bar D_t + \bar D\). Overall share
+treated: \(\bar D = 6/15\).
 
 \begin{center}\small
-\begin{tabular}{lcccc}
+\begin{tabular}{lccccc}
 \toprule
-Cohort & 1986 & 1992 & 1998 & 2004 \\
+Observation & Effect & Group's share $\bar D_g$ & Period's share $\bar D_t$ & $\tilde D_{gt}$ & Weight \\
 \midrule
-Treated firm-years with $w_{it} < 0$ & 50\% & 33\% & 0\% & 0\% \\
-Negative from & 1998 & 2004 & -- & -- \\
-Mean true effect & 125 & 76 & 39 & 14 \\
+E, $t=2$ & $2$ & $4/5$ & $1/3$ & $4/15$ & $4/16$ \\
+E, $t=3$ & $4$ & $4/5$ & $1/3$ & $4/15$ & $4/16$ \\
+\textbf{E, $t=4$} & $6$ & $4/5$ & $2/3$ & $\mathbf{-1/15}$ & $\mathbf{-1/16}$ \\
+\textbf{E, $t=5$} & $8$ & $4/5$ & $2/3$ & $\mathbf{-1/15}$ & $\mathbf{-1/16}$ \\
+L, $t=4$ & $1$ & $2/5$ & $2/3$ & $5/15$ & $5/16$ \\
+L, $t=5$ & $1$ & $2/5$ & $2/3$ & $5/15$ & $5/16$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1763,16 +1139,54 @@ Mean true effect & 125 & 76 & 39 & 14 \\
 \begin{itemize}
 \tightlist
 \item
-  \(30\) percent of treated firm-years have a negative weight: the
-  \textbf{early cohorts, late in the panel}, where effects are largest.
+  The negative weights are on E in periods 4 and 5. These are the
+  observations that served as the control in the forbidden comparison.
 \item
-  \(\sum w_{it}\tau_{it}\) with the true effects: \(49.7\) from positive
-  weights and \(-56.4\) from negative ones. Total \(-6.69\): the TWFE
-  coefficient.
+  Hold the other effects fixed and raise E's effect in period 4 from
+  \(6\) to \(7\). TWFE falls from \(1.25\) to \(1.19\), by the weight
+  \(1/16\).
 \end{itemize}
 \end{frame}
 
-\begin{frame}[fragile]{Treatments that switch off: \(\text{DID}_M\)}
+\begin{frame}{The same \(1.25\), written two ways}
+\protect\phantomsection\label{the-same-1.25-written-two-ways}
+\small
+\vspace{-0.4em}
+
+\begin{align*}
+\textbf{Bacon:}\quad 1.25 &= \tfrac{4}{16}(5) + \tfrac{6}{16}(1) + \tfrac{2}{16}(3) + \tfrac{4}{16}(-3) && \text{4 comparisons} \\
+\textbf{dCDH:}\quad 1.25 &= \tfrac{4}{16}(2) + \tfrac{4}{16}(4) - \tfrac{1}{16}(6) - \tfrac{1}{16}(8) + \tfrac{5}{16}(1) + \tfrac{5}{16}(1) && \text{6 true effects}
+\end{align*} \vspace{-1.0em}
+
+\begin{center}\footnotesize
+\begin{tabular}{lcl}
+\toprule
+$2 \times 2$ & Bacon weight & What it equals, in true effects (E: $2, 4, 6, 8$; L: $1, 1$) \\
+\midrule
+E vs N & $4/16$ & average of E's four effects: $(2 + 4 + 6 + 8)/4 = 5$ \\
+L vs N & $6/16$ & average of L's two effects: $(1 + 1)/2 = 1$ \\
+E vs L & $2/16$ & average of E's first two effects: $(2 + 4)/2 = 3$ \\
+\textbf{L vs E} & $4/16$ & L's average, minus E's late effects, plus E's early effects: $1 - \tfrac{6 + 8}{2} + \tfrac{2 + 4}{2} = -3$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\normalsize
+
+\begin{itemize}
+\tightlist
+\item
+  E in period 4 is a treated observation in E vs N
+  (\(+\tfrac{4}{16} \times \tfrac14\)) and a control in L vs E
+  (\(-\tfrac{4}{16} \times \tfrac12\)). The sum is \(-\tfrac{1}{16}\).
+\item
+  A negative weight means the observation is used as a control more than
+  as a treated observation.
+\item
+  Both sets of weights depend only on who is treated when.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Treatments that switch off: \(\text{DID}_M\)}
 \protect\phantomsection\label{treatments-that-switch-off-textdid_m}
 At each date, average two kinds of \(2 \times 2\):
 
@@ -1791,25 +1205,22 @@ At each date, average two kinds of \(2 \times 2\):
 \begin{itemize}
 \tightlist
 \item
-  So the treatment may \textbf{turn off}. With absorbing treatment it
-  reduces to a joiner average.
+  If treatment \textbf{stays on}, as in the example, nobody leaves, and
+  \(\text{DID}_M\) is the average over joiners.
 \item
-  The price is \textbf{no carryover}: the outcome at \(t\) depends on
-  treatment at \(t\) only. The road is dry the moment it stops raining.
-  That is no anticipation pointed the other way, and often harder to
-  believe.
+  With leavers, the estimator needs \textbf{no carryover}: a unit that
+  leaves treatment returns at once to its untreated outcome.
 \item
-  Newer work relaxes it: \texttt{did\_multiplegt\_dyn} lets outcomes
-  depend on treatment history, and handles non-binary and continuous
-  treatments.
+  Example: a firm loses a tax credit but keeps the machines it bought
+  with it. Its outcome after leaving still contains the effect, and the
+  assumption fails.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{de Chaisemartin and D'Haultfoeuille on the map:
-\(\text{DID}_M\)}
-\protect\phantomsection\label{de-chaisemartin-and-dhaultfoeuille-on-the-map-textdid_m}
+\begin{frame}{\(\text{DID}_M\) on the example}
+\protect\phantomsection\label{textdid_m-on-the-example}
 \begin{center}
-\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-dcdh-1.pdf}
+\includegraphics[width=0.88\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-dcdh-1.pdf}
 \end{center}
 
 \begin{itemize}
@@ -1817,25 +1228,73 @@ At each date, average two kinds of \(2 \times 2\):
 \item
   Only \textbf{two adjacent periods} are compared: \(t - 1\) and \(t\).
 \item
-  Left: cohort 5 against the groups untreated in both periods. This is
-  the effect \textbf{in the period of the switch}. \(\text{DID}_M\) has
-  no estimate for cohort 5 in period 6.
+  \textbf{Left.} \((14 - 11) - (27 - 26) = 2\), E's effect in period 2.
+  L and N are untreated in both periods.
 \item
-  Right: group A leaves treatment. Its control, group B, is treated in
-  \textbf{both} periods, which is valid only if B's effect does not
-  change between them.
+  \textbf{Right.} \((25 - 23) - (34 - 33) = 1\), L's effect in period 4.
+  E is treated in both periods and is not a control.
 \item
-  The signs flip: a fall in A's outcome, relative to B, is a positive
-  effect of treatment.
+  \(\text{DID}_M = (2 + 1)/2 = 1.5\): the average effect \textbf{in the
+  period of the switch}. It uses two of the six treated observations, so
+  do not compare it with \(3.67\).
 \end{itemize}
 
 \label{map-dcdh}
 \end{frame}
 
+\begin{frame}{Leavers: a treatment that switches off}
+\protect\phantomsection\label{leavers-a-treatment-that-switches-off}
+\begin{center}
+\includegraphics[width=0.56\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-leavers-1.pdf}
+\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  Add a sixth period to the example. E leaves treatment in period 6 and
+  returns to its untreated outcome, \(16\): no carryover. L stays
+  treated and N stays untreated.
+\item
+  E's control is L, which is treated in \textbf{both} periods:
+  \((23 - 16) - (26 - 27) = 8\). The signs flip, because a fall in E's
+  outcome relative to L is a positive effect.
+\item
+  \(8\) is E's effect in period 5. It is the effect E gave up in period
+  6 only if E's treated outcome would have risen by \(1\), as L's did.
+  If E's effect had kept growing by \(2\), the answer is \(10\).
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{After the switch: \(\text{DID}_\ell\)}
+\protect\phantomsection\label{after-the-switch-textdid_ell}
+\begin{itemize}
+\tightlist
+\item
+  \(\text{DID}_M\) stops at the switch and rules out carryover. The
+  newer estimator of the same authors (Stata:
+  \texttt{did\_multiplegt\_dyn}) removes both limits.
+\item
+  For a group that first switches in period \(F\) (Section 2's \(g\)):
+  its change from \(F - 1\) to \(F - 1 + \ell\), minus the same change
+  for groups that have not switched yet. \(\text{DID}_\ell\) averages
+  this over the switching groups.
+\item
+  \(\ell = 1\) is the period of the switch, which Sections 2 and 3 call
+  \(\ell = 0\).
+\item
+  On the example it gives \(1.5, 2.5, 6, 8\): the event study of
+  Callaway and Sant'Anna. \(\text{DID}_1 = 1.5\) is \(\text{DID}_M\).
+  The backup has the formula and the table.
+\item
+  Its overall average is \(3.67\) on the example. Use it when treatment
+  may switch off, change more than once, or take several values.
+\end{itemize}
+\end{frame}
+
 \section{5. Imputation}\label{imputation}
 
-\begin{frame}{Borusyak, Jaravel and Spiess (2024)}
-\protect\phantomsection\label{borusyak-jaravel-and-spiess-2024}
+\begin{frame}{Borusyak, Jaravel and Spiess (BJS, 2024)}
+\protect\phantomsection\label{borusyak-jaravel-and-spiess-bjs-2024}
 \begin{enumerate}
 \tightlist
 \item
@@ -1847,9 +1306,7 @@ At each date, average two kinds of \(2 \times 2\):
   treated observation.
 \item
   \(\hat\tau_{it} = Y_{it} - \hat Y^0_{it}\) for each treated
-  observation; average with the weights your target parameter demands.
-\item
-  Standard errors from the implied linear combination of outcomes.
+  observation; average them the way your target parameter requires.
 \end{enumerate}
 
 \vspace{0.4em}
@@ -1857,81 +1314,124 @@ At each date, average two kinds of \(2 \times 2\):
 \begin{itemize}
 \tightlist
 \item
-  Intuition: the unit effect \(\hat\alpha_i\) comes from the unit's own
-  pre-treatment years; the year effect \(\hat\lambda_t\) comes from
-  whoever is untreated that year.
-\item
-  Treated observations never help estimate the counterfactual, so no
-  treated unit can act as a control.
+  \(\hat\alpha_i\) comes from the unit's own untreated periods.
+  \(\hat\lambda_t\) comes from the units that are untreated in period
+  \(t\).
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Imputation on the map}
-\protect\phantomsection\label{imputation-on-the-map}
+\begin{frame}{Imputation on the example}
+\protect\phantomsection\label{imputation-on-the-example}
 \begin{center}
-\includegraphics[width=0.56\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-bjs-1.pdf}
+\includegraphics[width=0.88\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-bjs-1.pdf}
 \end{center}
 
 \begin{itemize}
 \tightlist
 \item
-  One red box: the treated observation. Its \(\hat Y^0\) is cohort 5's
-  unit effect plus period 6's year effect.
+  Blue: \textbf{every} untreated observation, used for the fit. Red:
+  \(Y^0\) is predicted.
 \item
-  \textbf{Every white square} is used to fit those effects: the blue
-  boxes.
+  Period effects: \(Y^0\) rise by \(1\) a period, so
+  \(\hat\lambda_t = 0, 1, 2, 3, 4\).
 \item
-  Cohort 5's level comes from \textbf{all} its untreated periods, 1 to
-  4, not from period 4 alone. Period 6's effect comes from the groups
-  untreated in period 6.
+  Group levels, \(Y^0 - \hat\lambda_t\). E: \(11\). L: \(21\). N:
+  \(31\).
 \item
-  No grey square is boxed in blue.
+  \textbf{E.} Predicted \(Y^0 = 11 + \hat\lambda_t\):
+  \(12, 13, 14, 15\). Observed: \(14, 17, 20, 23\). Effects:
+  \(2, 4, 6, 8\).
+\item
+  \textbf{L.} Predicted \(Y^0 = 21 + \hat\lambda_t\): \(24, 25\).
+  Observed: \(25, 26\). Effects: \(1, 1\).
 \end{itemize}
 
 \label{map-bjs}
 \end{frame}
 
-\begin{frame}{Imputation on the Baker data, by hand}
-\protect\phantomsection\label{imputation-on-the-baker-data-by-hand}
+\begin{frame}{Where imputation and Callaway and Sant'Anna differ}
+\protect\phantomsection\label{where-imputation-and-callaway-and-santanna-differ}
+\begin{center}
+\includegraphics[width=0.88\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-shock-1.pdf}
+\end{center}
+
 \begin{itemize}
 \tightlist
 \item
-  Years to 2003; after that no one is untreated, so there is no year
-  effect to estimate.
+  Give L a one-off shock of \(+0.6\) in period 3: it shows \(23.6\).
 \item
-  Simple ATT \(68.33\) against CS's \(68.34\). Cohort ATTs \(95.0\),
-  \(52.0\), \(21.0\).
+  \textbf{Left.} CS measure L's change from period 3 alone:
+  \((25 - 23.6) - (34 - 33) = 0.4\). The truth is \(1\).
+\item
+  \textbf{Right.} Imputation fits levels \(11, 21.1, 30.9\) and period
+  effects \(0, 1, 2.3, 3.1, 4.1\). L in period 4:
+  \(25 - (21.1 + 3.1) = 0.8\). The shock counts for a third.
+\item
+  The shock also moves imputation's estimates for E, to
+  \(2.0, 3.7, 5.9, 7.9\). CS with never-treated controls still give
+  \(2, 4, 6, 8\).
 \end{itemize}
+\end{frame}
 
-\vspace{0.4em}
+\begin{frame}{The price: parallel trends in every period}
+\protect\phantomsection\label{the-price-parallel-trends-in-every-period}
+\begin{center}
+\includegraphics[width=0.88\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/map-pretrend-1.pdf}
+\end{center}
 
+\begin{itemize}
+\tightlist
+\item
+  Now let L start at \(20\). Its untreated outcome rises by \(2\) from
+  period 1 to 2 and by \(1\) afterwards, so L and N are parallel from
+  period 2 on.
+\item
+  \textbf{Left.} CS use periods 3 and 4 only:
+  \((25 - 23) - (34 - 33) = 1\), the truth.
+\item
+  \textbf{Right.} Imputation fits L's level from periods 1 to 3 and gets
+  \(20.33\); without period 1 it would be \(21\). Its estimate for L is
+  \(1.33\). E's estimates move too: \(1.50, 3.50, 5.67, 7.67\).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Imputation: what it assumes, what it buys}
+\protect\phantomsection\label{imputation-what-it-assumes-what-it-buys}
 \begin{itemize}
 \tightlist
 \item
   The assumption is stronger: parallel trends \textbf{in every period
-  and for every unit}, not just from \(g - 1\).
+  and for every unit}, not just from \(g - 1\). The last slide shows the
+  cost.
 \item
-  In exchange it uses every pre-period, and it is the most efficient
-  under homoskedasticity.
+  In exchange it uses every pre-period, so one unusual pre-period does
+  less damage (the shock to L).
+\item
+  BJS show it is the most efficient estimator when errors are
+  homoskedastic and serially uncorrelated.
 \item
   Wooldridge (2021), 8a's Fix 2 with cohort-by-year interactions, is
-  numerically the same in balanced panels; Gardner (2021) is the
-  two-stage version.
+  numerically the same in balanced panels.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Four estimators side by side}
-\protect\phantomsection\label{four-estimators-side-by-side}
-\begin{center}\scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{lllllc}
+\begin{frame}{Every estimator on the example}
+\protect\phantomsection\label{every-estimator-on-the-example}
+\begin{center}\small
+\begin{tabular}{lccccc}
 \toprule
- & Controls & Baseline & Parallel trends needed & Treatment & Map slide \\
+ & & \multicolumn{4}{c}{Periods since treatment} \\
+\cmidrule(lr){3-6}
+ & Overall & $0$ & $1$ & $2$ & $3$ \\
 \midrule
-CS & never or not-yet-treated & $g - 1$ & from $g - 1$ to $t$ & absorbing & \pageref{map-cs} \\
-SA & never or last-treated & $\ell = -1$ & cohort vs. that control & absorbing & \pageref{map-sa} \\
-dCDH & same status at $t-1$ and $t$ & $t - 1$ & one period at a time & can switch; no carryover & \pageref{map-dcdh} \\
-BJS & all untreated observations & all pre-periods & every period, every unit & absorbing & \pageref{map-bjs} \\
+Truth & $3.67$ & $1.5$ & $2.5$ & $6$ & $8$ \\
+\midrule
+TWFE & $1.25$ & $1.67$ & $2.55$ & $5.40$ & $7.84$ \\
+Callaway and Sant'Anna & $3.67$ & $1.5$ & $2.5$ & $6$ & $8$ \\
+Sun and Abraham & & $1.5$ & $2.5$ & $6$ & $8$ \\
+dCDH, $\text{DID}_M$ & $1.5$ & $1.5$ & & & \\
+dCDH, $\text{DID}_\ell$ & $3.67$ & $1.5$ & $2.5$ & $6$ & $8$ \\
+Imputation & $3.67$ & $1.5$ & $2.5$ & $6$ & $8$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1939,65 +1439,105 @@ BJS & all untreated observations & all pre-periods & every period, every unit & 
 \begin{itemize}
 \tightlist
 \item
-  All four refuse the forbidden comparison. They differ in
-  \textbf{which} clean comparison they trust.
+  With exact parallel trends and a treatment that stays on, the newer
+  estimators agree. \(\text{DID}_M\) answers a narrower question: the
+  effect in the period of the switch.
 \item
-  Choose by the assumption, not the standard error: CS relies less on
-  parallel trends far from the baseline; BJS buys precision with more of
-  it.
-\item
-  Many covariates? Imputation or Wooldridge's regression may beat CS,
-  whose propensity scores can run into support problems; the price is
-  functional form.
+  They differ when parallel trends fails in some periods (the shock to
+  L), when covariates are needed, or when treatment switches off.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Does it matter? Finance and accounting}
-\protect\phantomsection\label{does-it-matter-finance-and-accounting}
+\begin{frame}{Every estimator on the example, with the shock to L}
+\protect\phantomsection\label{every-estimator-on-the-example-with-the-shock-to-l}
+\begin{center}\small
+\begin{tabular}{lccccc}
+\toprule
+ & & \multicolumn{4}{c}{Periods since treatment} \\
+\cmidrule(lr){3-6}
+ & Overall & $0$ & $1$ & $2$ & $3$ \\
+\midrule
+Truth & $3.67$ & $1.5$ & $2.5$ & $6$ & $8$ \\
+\midrule
+TWFE & $1.06$ & $1.39$ & $2.22$ & $5.28$ & $7.69$ \\
+CS, not-yet-treated controls & $3.42$ & $1.20$ & $2.05$ & $6.00$ & $8.00$ \\
+CS, never-treated controls & $3.47$ & $1.20$ & $2.20$ & $6.00$ & $8.00$ \\
+Sun and Abraham & & $1.20$ & $2.20$ & $6.00$ & $8.00$ \\
+dCDH, $\text{DID}_M$ & $1.20$ & $1.20$ & & & \\
+dCDH, $\text{DID}_\ell$ & $3.42$ & $1.20$ & $2.05$ & $6.00$ & $8.00$ \\
+Imputation & $3.52$ & $1.40$ & $2.25$ & $5.90$ & $7.90$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
 \begin{itemize}
 \tightlist
 \item
-  Baker, Larcker and Wang (2022): over \(700\) DiD papers in top finance
-  and accounting journals, about \(400\) with staggered adoption, nearly
-  all estimated by TWFE.
+  L shows \(23.6\) in period 3. The true effects are unchanged.
 \item
-  They replicated two: \textbf{bank deregulation} (interstate branching)
-  and \textbf{board reforms} across countries. With the estimators
-  above, the headline results were weakened or overturned.
+  With period 3 as L's only baseline, L's effect is estimated as
+  \(0.4\), so period \(0\) shows \((2 + 0.4)/2 = 1.20\). Imputation
+  finds \(0.8\) for L and \(2.0\) for E: \((2.0 + 0.8)/2 = 1.40\).
 \item
-  The mechanism is Baker's: effects that build over time, cohorts that
-  differ, a regression that subtracts early adopters' growing effects
-  from late adopters' estimates.
+  At \(2\) and \(3\) periods only E is observed. Of the newer
+  estimators, only imputation is off there, through the shared period
+  effects.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What this means for your own paper}
-\protect\phantomsection\label{what-this-means-for-your-own-paper}
+\begin{frame}{Four estimators side by side}
+\protect\phantomsection\label{four-estimators-side-by-side}
+\begin{center}\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lllll}
+\toprule
+ & Controls & Baseline & Parallel trends needed & Treatment \\
+\midrule
+CS & never or not-yet-treated & $g - 1$ & $g - 1$ to $t$, vs. groups untreated at $t$ & stays on \\
+SA & never or last-treated & $\ell = -1$ & $\ell = -1$ to $\ell$, vs. never- or last-treated & stays on \\
+$\text{DID}_M$ & same status at $t-1$ and $t$ & $t - 1$ & one period at a time & can switch; no carryover \\
+BJS & all untreated observations & all pre-periods & every period, every unit & stays on \\
+\bottomrule
+\end{tabular}
+\end{center}
+
 \begin{itemize}
 \tightlist
 \item
-  What Baker, Larcker and Wang do \textbf{not} say: that staggered DiD
-  is dead, or every old result wrong.
+  None of the four uses an already-treated control. They differ in which
+  clean comparison they rely on.
 \item
-  What they do say: for a decade the field reported a number without
-  knowing which comparisons were inside it.
+  Choose by the assumption you can defend, not by the standard error.
+\item
+  With many covariates, CS fit a propensity score for each cohort. The
+  score can be extreme.
+\item
+  Imputation and Wooldridge's regression fit one model on all untreated
+  observations and always return an estimate. But they assume each
+  covariate has a linear effect, with the same slope in every cohort.
 \end{itemize}
+\end{frame}
 
-\vspace{0.4em}
+\begin{frame}{The ``all the DiDs'' plot}
+\protect\phantomsection\label{the-all-the-dids-plot}
+\begin{center}
+\includegraphics[height=3.5cm]{figs/remix10-13.png}
+\end{center}
+\src{Braghieri, Levy and Makarin (2022), Facebook's rollout and student mental health; Cunningham (2025), Figure 10.13.}
 
-In a staggered design, report:
-
-\begin{enumerate}
+\begin{itemize}
 \tightlist
 \item
-  which \(\text{ATT}(g, t)\) are estimable;
+  Treatment: Facebook's staggered arrival at US colleges, 2004--06.
+  Outcome: an index of poor student mental health.
 \item
-  which control group you use, and why;
+  Five estimators in one figure. They use different controls, baselines,
+  weights and assumptions, so agreement among them is weaker evidence
+  than it looks.
 \item
-  how you aggregate, and what parameter that gives;
-\item
-  if you also report TWFE, the Bacon weights beside it.
-\end{enumerate}
+  Pick the estimator from the design, before the results. If you report
+  several, explain why they could differ.
+\end{itemize}
 \end{frame}
 
 \section{6. Reading an Event Study}\label{reading-an-event-study}
@@ -2005,11 +1545,11 @@ In a staggered design, report:
 \begin{frame}{Two ways to compute a pre-period coefficient (Roth 2024)}
 \protect\phantomsection\label{two-ways-to-compute-a-pre-period-coefficient-roth-2024}
 \textbf{Long difference}: every period against \textbf{one} baseline,
-\(\ell = -1\). This is what OLS does. \[
-\hat\delta_{-3} = (\bar Y_T^{\,-3} - \bar Y_T^{\,-1}) - (\bar Y_C^{\,-3} - \bar Y_C^{\,-1}).
-\] \textbf{Short gap}: every period against \textbf{the one before it}.
-Some packages do this by default. \[
-\hat\delta_{-3} = (\bar Y_T^{\,-3} - \bar Y_T^{\,-4}) - (\bar Y_C^{\,-3} - \bar Y_C^{\,-4}).
+\(\ell = -1\). This is what the TWFE event-study regression does. \[
+\hat\mu_{-3} = (\bar Y_T^{\,-3} - \bar Y_T^{\,-1}) - (\bar Y_C^{\,-3} - \bar Y_C^{\,-1}).
+\] \textbf{Short difference}: every period against \textbf{the one
+before it}. Some packages do this by default. \[
+\hat\mu_{-3} =(\bar Y_T^{\,-3} - \bar Y_T^{\,-4}) - (\bar Y_C^{\,-3} - \bar Y_C^{\,-4}).
 \]
 
 \begin{itemize}
@@ -2030,14 +1570,20 @@ Some packages do this by default. \[
 \begin{itemize}
 \tightlist
 \item
-  Target: cohort 5 in period 2, so \(\ell = -3\), against the
-  never-treated group.
+  Target: L in period 2, two periods before its treatment
+  (\(\ell = -2\)), against N.
 \item
-  Long: against the baseline, period 4. Short: against the period
-  before, period 1.
+  \textbf{Left.} Long: against L's baseline, period 3.
+  \((22 - 23) - (32 - 33) = 0\).
 \item
-  After treatment, both use period 4, as on the Callaway and Sant'Anna
-  map. They differ \textbf{only before treatment}.
+  \textbf{Right.} Short: against the period before, period 1.
+  \((22 - 21) - (32 - 31) = 0\).
+\item
+  Here parallel trends holds, so both are zero. The next slide has data
+  where they differ.
+\item
+  After treatment, both use the baseline, period 3. They differ
+  \textbf{only before treatment}.
 \end{itemize}
 \end{frame}
 
@@ -2049,7 +1595,7 @@ Some packages do this by default. \[
 $\ell$ & $-5$ & $-4$ & $-3$ & $-2$ & $-1$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ \\
 \midrule
 Long differences & -2.0 & -1.5 & -1.0 & -0.5 & 0.0 & 0.5 & 1.0 & 1.5 & 2.0 & 2.5 & 3.0 \\
-Short gaps before treatment & -- & 0.5 & 0.5 & 0.5 & 0.5 & 0.5 & 1.0 & 1.5 & 2.0 & 2.5 & 3.0 \\
+Short differences before & -- & 0.5 & 0.5 & 0.5 & 0.5 & 0.5 & 1.0 & 1.5 & 2.0 & 2.5 & 3.0 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -2068,7 +1614,7 @@ Short gaps before treatment & -- & 0.5 & 0.5 & 0.5 & 0.5 & 0.5 & 1.0 & 1.5 & 2.0
   that starts at treatment and grows.
 \item
   The tell: a coefficient \textbf{with a confidence interval} at
-  \(\ell = -1\) means short gaps.
+  \(\ell = -1\) means short differences.
 \end{itemize}
 \end{frame}
 
@@ -2092,22 +1638,17 @@ Short gaps before treatment & -- & 0.5 & 0.5 & 0.5 & 0.5 & 0.5 & 1.0 & 1.5 & 2.0
 \item
   \textbf{(b) CS} with a varying base period (the default in R's
   \texttt{did} and in \texttt{csdid} before version 2.0), and the older
-  \textbf{dCDH} command: short gaps before treatment. The same trend
-  becomes a flat row of small bumps at \(0.5\). Post-treatment
+  \textbf{dCDH} command: short differences before treatment. The same
+  trend becomes a flat row of small bumps at \(0.5\). Post-treatment
   coefficients are the same as TWFE's.
 \item
-  \textbf{(c) BJS}: pre-coefficients rise, then the series
-  \textbf{kinks} at treatment.
-
-  \begin{itemize}
-  \tightlist
-  \item
-    The post estimates assume parallel trends in \textbf{all} periods;
-    the pre estimates test it.
-  \item
-    If the trends are not parallel, the two halves are built differently
-    and do not join up. Not a bug; a different object.
-  \end{itemize}
+  \textbf{(c) BJS}: two calculations on one axis. Before treatment
+  (red): the change in the gap between the groups since the first
+  period. It rises, so parallel trends fails.
+\item
+  After treatment (blue): the outcome minus a prediction built from the
+  \textbf{average} of all pre-periods. The reference point differs, so
+  the series drops at the treatment date. The drop is not an effect.
 \end{itemize}
 \end{frame}
 
@@ -2139,93 +1680,195 @@ Short gaps before treatment & -- & 0.5 & 0.5 & 0.5 & 0.5 & 0.5 & 1.0 & 1.5 & 2.0
   \item
     Stata: \texttt{csdid} 2.0 reports long differences by default,
     \texttt{base\_period(universal)}. Before 2.0 the default was short
-    gaps: add \texttt{long2};
+    differences: add \texttt{long2};
   \item
     R: \texttt{did::att\_gt(...,\ base\_period\ =\ "universal")};
   \item
     dCDH: \texttt{did\_multiplegt\_dyn} reports long differences; the
-    older \texttt{did\_multiplegt} reported short gaps.
+    older \texttt{did\_multiplegt} reported short differences.
   \end{itemize}
 \end{itemize}
 \end{frame}
 
-\begin{frame}{The ``all the DiDs'' plot}
-\protect\phantomsection\label{the-all-the-dids-plot}
-\begin{center}
-\includegraphics[height=3.5cm]{figs/remix10-13.png}
+\section{7. Honest DiD}\label{honest-did}
+
+\begin{frame}{Honest DiD: the idea (Rambachan and Roth 2023)}
+\protect\phantomsection\label{honest-did-the-idea-rambachan-and-roth-2023}
+\begin{itemize}
+\tightlist
+\item
+  Parallel trends cannot be tested. In practice we look at the
+  coefficients before treatment and hope. Honest DiD turns that habit
+  into a number.
+\item
+  The \textbf{violation} in a period is the part of an event-study
+  coefficient that is not the effect: the gap that would have opened
+  without treatment.
+\item
+  Before treatment the effect is zero, so the coefficients \textbf{are}
+  the violations, and we see them. After treatment we see only effect
+  plus violation.
+\end{itemize}
+
+\vspace{0.3em}
+
+\begin{enumerate}
+\tightlist
+\item
+  Assume the violations after treatment are \textbf{no worse than \(M\)
+  times} those before.
+\item
+  Report every effect consistent with the data under that assumption.
+  This is a range.
+\item
+  Raise \(M\) until the range first includes zero. That \(M\) is the
+  \textbf{breakdown value}.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Relative magnitudes: bound the move from one period to the
+next}
+\protect\phantomsection\label{relative-magnitudes-bound-the-move-from-one-period-to-the-next}
+\begin{columns}[T]
+\begin{column}{0.56\linewidth}
+The violation may move, from one period to the next, by at most \(M\)
+times the \textbf{largest one-period move before treatment}.
+
+\vspace{0.3em}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$\ell$ & $-3$ & $-2$ & $-1$ & $0$ & $1$ \\
+\midrule
+Coefficient & $0.3$ & $-0.2$ & $0$ & $2.0$ & $2.5$ \\
+Move before treatment & & $-0.5$ & $+0.2$ & & \\
+\bottomrule
+\end{tabular}
+\end{column}
+
+\begin{column}{0.44\linewidth}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/honest-rm-1.pdf}
+\end{column}
+\end{columns}
+
+\begin{itemize}
+\tightlist
+\item
+  The largest move before treatment, in size, is \(0.5\). \(M = 0\) is
+  exact parallel trends.
+\item
+  \(\ell = 0\) is one step from the baseline: the effect is between
+  \(2.0 - 0.5M\) and \(2.0 + 0.5M\).
+\item
+  \(\ell = 1\) is two steps, and the moves can add up: between
+  \(2.5 - M\) and \(2.5 + M\). The range widens with the horizon.
+\item
+  Breakdown values: \(M = 4\) at \(\ell = 0\), and \(M = 2.5\) at
+  \(\ell = 1\).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Smoothness: allow a trend, bound how fast it bends}
+\protect\phantomsection\label{smoothness-allow-a-trend-bound-how-fast-it-bends}
+\begin{columns}[T]
+\begin{column}{0.56\linewidth}
+The violation may follow a line, and the \textbf{slope} of the line may
+change by at most \(M\) each period.
+
+\vspace{0.3em}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$\ell$ & $-3$ & $-2$ & $-1$ & $0$ & $1$ & $2$ \\
+\midrule
+Coefficient & $-1.0$ & $-0.5$ & $0$ & $0.5$ & $1.0$ & $1.5$ \\
+Line, continued & & & & $0.5$ & $1.0$ & $1.5$ \\
+Range & & & & $\pm M$ & $\pm 3M$ & $\pm 6M$ \\
+\bottomrule
+\end{tabular}
+\end{column}
+
+\begin{column}{0.44\linewidth}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/honest-sd-1.pdf}
+\end{column}
+\end{columns}
+
+\begin{itemize}
+\tightlist
+\item
+  The data of ``The same data, both ways'': the gap rises by \(0.5\) a
+  period.
+\item
+  \(M = 0\): continue the line. It predicts \(0.5, 1.0, 1.5\), the
+  coefficients are \(0.5, 1.0, 1.5\), and the effect is \(0\). That is
+  the truth there.
+\item
+  \(M > 0\): the line may bend, and the bends add up: \(\pm M\), then
+  \(\pm 3M\), then \(\pm 6M\).
+\item
+  Pre-period coefficients that look like noise: use relative magnitudes.
+  A trend: use smoothness.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Reading a breakdown value: a law and firm investment}
+\protect\phantomsection\label{reading-a-breakdown-value-a-law-and-firm-investment}
+States pass a law; the outcome is firm investment. Before the law, the
+treated-control gap moves by at most \(0.4\) points a year. In the year
+of the law it rises by \(0.6\), which could be one more such shock.
+
+\begin{center}\small
+\begin{tabular}{lcc}
+\toprule
+Shock allowed in the year of the law & $M$ & The effect of the law is between \\
+\midrule
+None: exact parallel trends & $0$ & $0.6$ and $0.6$ \\
+As large as the worst year before: $0.4$ & $1$ & $0.2$ and $1.0$ \\
+$1.5$ times the worst year before: $0.6$ & $1.5$ & $0$ and $1.2$ \\
+\bottomrule
+\end{tabular}
 \end{center}
-\src{Braghieri, Levy and Makarin (2022), Facebook's rollout and student mental health; Cunningham (2025), Figure 10.13.}
 
 \begin{itemize}
 \tightlist
 \item
-  Treatment: Facebook's staggered arrival at US colleges, 2004--06.
-  Outcome: an index of poor student mental health.
+  The breakdown value is \(0.6/0.4 = 1.5\). In a paper: ``The effect
+  remains different from zero for violations of parallel trends up to
+  \(1.5\) times the largest violation before treatment.''
 \item
-  Five estimators, one figure. Less reassuring than it looks: different
-  controls, baselines, weights and assumptions. They are not robustness
-  checks for one another.
-\item
-  Pick the estimator from the design, before the results. If you truly
-  cannot choose in advance, report both.
+  The claim to judge: the year of the law was not \(1.5\) times more
+  unusual than any year before it.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Honest DiD (Rambachan and Roth 2023)}
-\protect\phantomsection\label{honest-did-rambachan-and-roth-2023}
-\begin{itemize}
-\tightlist
-\item
-  We already use pre-trends as \emph{evidence about} parallel trends,
-  informally. Make it formal:
+\begin{frame}{Is a breakdown value of 1.5 large enough? Ask what set the
+timing}
+\protect\phantomsection\label{is-a-breakdown-value-of-1.5-large-enough-ask-what-set-the-timing}
+The \(1.5\) is convincing only if the year of the law was an ordinary
+year for investment.
 
-  \begin{itemize}
-  \tightlist
-  \item
-    bound how badly parallel trends may fail \textbf{after} treatment,
-    relative to before;
-  \item
-    report the set of ATTs consistent with the data under each bound.
-  \end{itemize}
-\item
-  Two common bounds:
-
-  \begin{itemize}
-  \tightlist
-  \item
-    \textbf{relative magnitudes}: the post-period violation is at most
-    \(M\) times the largest pre-period violation. \(M = 0\) is parallel
-    trends; \(M = 1\) lets the post period go as wrong as the pre period
-    ever did;
-  \item
-    \textbf{smoothness}: the differential trend may bend by at most
-    \(M\) per period. \(M = 0\) extrapolates a linear pre-trend.
-  \end{itemize}
-\item
-  The set widens with \(M\). The question is \textbf{at what \(M\) it
-  first covers zero.}
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Honest DiD in practice: legal services and welfare}
-\protect\phantomsection\label{honest-did-in-practice-legal-services-and-welfare}
-\begin{center}
-\includegraphics[height=3.7cm]{figs/remix10-14.png}
+\begin{center}\footnotesize
+\begin{tabular}{lll}
+\toprule
+ & A court ruling set the timing & States answered a local boom \\
+\midrule
+Why that year & A lawsuit's calendar & Conditions were changing \\
+The year of the law & Ordinary, like those before & Unusual, chosen for that reason \\
+A move of $0.6$ without the law & A coincidence & Expected \\
+$M = 1.5$ & Reassuring & Weak \\
+\bottomrule
+\end{tabular}
 \end{center}
-\src{Cunningham and Goodman-Bacon (2024), Figure 5; Cunningham (2025), Figure 10.14.}
 
 \begin{itemize}
 \tightlist
 \item
-  Treatment: federal Legal Services offices opening county by county,
-  1965--75. Outcome: welfare (AFDC) cases per \(1{,}000\) women.
+  Honest DiD measures the years after treatment against the years
+  before. This works when the same forces move the gap in both.
 \item
-  Pre-trend \(m \approx 0.2\) AFDC cases per \(1{,}000\) women a year.
-  Netting out linear trends of \(0.1\)--\(0.4\) leaves long-run effects
-  of \(7.5\)--\(10.5\).
-\item
-  Smoothness bound \(M = 0.1\) (shaded): zero is rejected at every event
-  time but the last two.
+  When the timing responds to the outcome, the earlier years say little
+  about the year of the law.
 \end{itemize}
 \end{frame}
 
@@ -2234,377 +1877,40 @@ Short gaps before treatment & -- & 0.5 & 0.5 & 0.5 & 0.5 & 0.5 & 1.0 & 1.5 & 2.0
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Not} a test that parallel trends failed. Parallel trends
-  concerns counterfactuals and cannot be tested.
+  It does not test parallel trends. It states \textbf{how far parallel
+  trends can fail before the conclusion does.}
 \item
-  It states \textbf{how far parallel trends can fail before the
-  conclusion does.}
+  Most robustness checks add controls or change the specification. This
+  one \textbf{weakens the main assumption} and reports what still holds.
 \item
-  A robustness check that \textbf{removes} an assumption instead of
-  adding a model.
+  The real method also accounts for sampling error, so its ranges are
+  wider than those in these examples.
 \item
-  R and Stata: \texttt{honestdid}.
+  R and Stata: \texttt{honestdid}, run after an event study.
 \end{itemize}
 \end{frame}
 
-\section{7. A Checklist}\label{a-checklist}
+\section{8. A Checklist}\label{a-checklist}
 
-\begin{frame}{Ten steps, in order}
-\protect\phantomsection\label{ten-steps-in-order}
-\begin{enumerate}
-\tightlist
-\item
-  \textbf{Define the target parameter}: which potential outcomes, which
-  population, which weights.
-\item
-  \textbf{Count the units in each cohort}, including never- and
-  always-treated.
-\item
-  \textbf{Plot the rollout.}
-\item
-  \textbf{Pick the control group} and defend it.
-\item
-  \textbf{Unconditional or conditional} parallel trends; if conditional,
-  which covariates.
-\item
-  \textbf{Check imbalance}, several ways.
-\item
-  \textbf{Plot average outcomes by cohort}: the first time you look at
-  \(Y\).
-\item
-  \textbf{Choose the estimator} from the design; state its assumptions.
-\item
-  \textbf{Falsify}: event study, placebos, sensitivity bounds. Know how
-  your pre-trends were computed.
-\item
-  \textbf{DDDiD}, Don't Do Diff-in-Diff. Fold a losing hand early.
-\end{enumerate}
-\end{frame}
-
-\begin{frame}{Why an order, and the running example}
-\protect\phantomsection\label{why-an-order-and-the-running-example}
+\begin{frame}{A checklist for your own design: required reading}
+\protect\phantomsection\label{a-checklist-for-your-own-design-required-reading}
 \begin{itemize}
 \tightlist
 \item
-  Steps \(1\)--\(6\) never look at the outcome. Design before analysis
-  (Rubin 2008).
+  \textbf{Read:} Cunningham (2025), Chapter 10, the checklist for a
+  difference-in-differences design.
 \item
-  Each step closes off a ``forking path'' before the results can tempt
-  you down it.
-\end{itemize}
-
-\vspace{0.4em}
-
-\begin{itemize}
-\tightlist
+  Ten steps, in order: target parameter, cohort counts, rollout plot,
+  control group, covariates, balance, outcome plots, estimator,
+  falsification, and when to walk away.
 \item
-  \textbf{Running example:} Dias and Fontes (2024). Brazil's
-  mental-health reform moved patients from psychiatric hospitals to
-  community centres (CAPS).
+  The first six steps never look at the outcome. The design is fixed
+  before the results can influence it.
 \item
-  CAPS opened in about \(1{,}600\) municipalities, \(2002\)--\(2016\).
-  Outcome: homicide rate.
+  The chapter works through every step on one study: Dias and Fontes
+  (2024), Brazil's mental-health reform and homicide.
 \item
-  Question: did deinstitutionalization raise violence?
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Step 1: the parameter comes before the model}
-\protect\phantomsection\label{step-1-the-parameter-comes-before-the-model}
-Ten people in two municipalities, each with both potential outcomes for
-``murdered'':
-
-\begin{center}\small
-\begin{tabular}{lcc}
-\toprule
-Municipality & Residents & Average $\delta_i$ \\
-\midrule
-1 (urban) & 8 & $0.50$ \\
-2 (rural) & 2 & $-1.00$ \\
-\midrule
-ATE, average municipality: $\tfrac12(0.50 - 1.00)$ & & $-0.25$ \\
-ATE, average person: $\tfrac{1}{10}(8 \times 0.50 - 2 \times 1.00)$ & & $0.20$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{itemize}
-\tightlist
-\item
-  Same ten effects, two correct averages, \textbf{opposite signs}.
-\item
-  Weighting municipal data by population recovers the per-person number;
-  not weighting answers for the average municipality.
-\item
-  The two diverge when effects are \textbf{heterogeneous} and people
-  \textbf{sort} on them (Solon, Haider and Wooldridge 2015). A simulated
-  Texas is in the backup slides.
-\item
-  Neither is biased. Weight only if weighting gives the parameter you
-  care about: a mayor wants the average municipality, a ministry the
-  average person.
-\end{itemize}
-\end{frame}
-
-\begin{frame}[fragile]{Steps 2--3: count the cohorts, plot the rollout}
-\protect\phantomsection\label{steps-23-count-the-cohorts-plot-the-rollout}
-\begin{columns}[T]
-\begin{column}{0.52\linewidth}
-\begin{center}\small
-\begin{tabular}{lcc}
-\toprule
-CAPS cohort & Munic. & Share \\
-\midrule
-2003 & 47 & 0.03 \\
-2006 (largest) & 216 & 0.16 \\
-2016 & 78 & 0.06 \\
-Treated 2003--16 & 1,344 & 1.00 \\
-Always-treated (2002) & 296 & -- \\
-Never-treated & 3,836 & -- \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{column}
-
-\begin{column}{0.48\linewidth}
-\begin{center}
-\adjincludegraphics[height=4.2cm, trim={ {.04\width} {.25\height} {.03\width} {.22\height} }, clip]{figs/remix10-17.png}
-\end{center}
-\src{Cunningham (2025), Figure 10.17.}
-\end{column}
-\end{columns}
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Always-treated} units have no untreated baseline: drop them.
-\item
-  The largest cohort will dominate any aggregation. Know that before you
-  aggregate.
-\item
-  The rollout plot (\texttt{panelView} in R and Stata) shows the
-  not-yet-treated pool shrinking year by year.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Step 4: choose the control group}
-\protect\phantomsection\label{step-4-choose-the-control-group}
-\begin{itemize}
-\tightlist
-\item
-  The more random the assignment, the less the choice matters.
-\item
-  CAPS placement was not random. The never-treated municipalities are
-  small and rural.
-\item
-  Not-yet-treated municipalities, which did get a CAPS eventually, may
-  be the closer comparison.
-\item
-  Decide \textbf{before} results. Unsure? Run both and report both.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Steps 5--6: covariates and balance}
-\protect\phantomsection\label{steps-56-covariates-and-balance}
-\begin{itemize}
-\tightlist
-\item
-  Conditional parallel trends needs covariates that drive \textbf{both}
-  CAPS placement and homicide trends: economics, demographics,
-  urbanization, policing, social programmes.
-\item
-  Cunningham uses Dias and Fontes's list rather than his own: a
-  specification chosen by someone who had not seen these results.
-\item
-  Standardized differences at baseline, treated vs.~never-treated:
-
-  \begin{itemize}
-  \tightlist
-  \item
-    rural share \(-0.60\); population \(0.69\);
-  \item
-    health spending \(-0.45\); women aged 20--29 \(0.75\).
-  \end{itemize}
-\item
-  Many are past \(0.25\). Those go in.
-\end{itemize}
-\end{frame}
-
-\begin{frame}[fragile]{Step 6: look at the propensity score}
-\protect\phantomsection\label{step-6-look-at-the-propensity-score}
-\begin{columns}[T]
-\begin{column}{0.55\linewidth}
-\begin{center}
-\includegraphics[height=4.3cm]{figs/remix10-19.png}
-\end{center}
-\src{Cunningham (2025), Figure 10.19.}
-\end{column}
-
-\begin{column}{0.45\linewidth}
-\small
-
-\begin{itemize}
-\tightlist
-\item
-  Controls pile up near zero; a spike of treated near one.
-\item
-  \(11\) control municipalities above \(0.995\). One at \(0.999971\)
-  gets weight \[
-  \frac{0.999971}{1 - 0.999971} \approx 34{,}000 .
-  \]
-\item
-  One municipality counts as thirty-four thousand. Trim before
-  estimating.
-\item
-  R's \texttt{did} trims automatically; not every package does.
-\end{itemize}
-\end{column}
-\end{columns}
-\end{frame}
-
-\begin{frame}[fragile]{Steps 7--8: look at the outcome, then estimate}
-\protect\phantomsection\label{steps-78-look-at-the-outcome-then-estimate}
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Step 7.} Mean homicide rate by cohort over time: trends
-  similar, \textbf{levels} very different, never-treated lowest of all.
-
-  \begin{itemize}
-  \tightlist
-  \item
-    That is the rural pattern from the balance table: \(76\) percent of
-    Brazil's homicides are urban.
-  \item
-    Kahn-Lang and Lang again: explain the levels.
-  \end{itemize}
-\item
-  \textbf{Step 8.} Callaway--Sant'Anna, doubly robust, not-yet-treated
-  controls, long differences, with the imbalanced covariates:
-\end{itemize}
-
-\vspace{0.2em}
-\scriptsize
-
-\texttt{csdid2\ homicide\_rate\ \$controls,\ gvar(g)\ ivar(cod)\ time(ano)\ long2\ method(drimp)\ notyet}
-(the textbook's command)
-
-\texttt{csdid\ homicide\_rate\ \$controls,\ gvar(g)\ ivar(cod)\ time(ano)\ method(dr)}
-(the closest in \texttt{csdid} 2.0: these three choices are its
-defaults) \normalsize
-\end{frame}
-
-\begin{frame}{Step 8: the results}
-\protect\phantomsection\label{step-8-the-results}
-\begin{columns}[T]
-\begin{column}{0.5\linewidth}
-\begin{center}
-\includegraphics[height=3.9cm]{figs/remix10-22.png}
-
-\footnotesize All leads and lags
-\end{center}
-\end{column}
-
-\begin{column}{0.5\linewidth}
-\begin{center}
-\includegraphics[height=3.9cm]{figs/remix10-23.png}
-
-\footnotesize Balanced window, $-5$ to $+3$
-\end{center}
-\end{column}
-\end{columns}
-
-\src{Cunningham (2025), Figures 10.22 and 10.23.}
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{All:} pre-period average \(-0.073\) (\(0.069\)); post average
-  \(0.495\) (\(0.080\)), about \(1\) homicide per \(10{,}000\) after ten
-  years.
-\item
-  But the far right is \textbf{three early cohorts} and the far left is
-  late adopters: the composition changes along the axis.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Step 8: why restrict the window}
-\protect\phantomsection\label{step-8-why-restrict-the-window}
-\begin{itemize}
-\tightlist
-\item
-  In the full plot, each point averages a \textbf{different set of
-  cohorts}. A rising line may be rising effects, or a change in who is
-  averaged.
-\item
-  In a window where most cohorts contribute, \(-5\) to \(+3\), the
-  composition is roughly fixed.
-\item
-  There: effects positive from the first full year, about \(0.275\) per
-  \(10{,}000\) at \(\ell = +3\) against a baseline of \(1.38\), roughly
-  \(20\) percent.
-\item
-  The lead at \(\ell = -4\) is negative and significant: something for
-  step 9.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Step 9: how wrong can parallel trends be?}
-\protect\phantomsection\label{step-9-how-wrong-can-parallel-trends-be}
-\begin{columns}[T]
-\begin{column}{0.52\linewidth}
-\begin{center}
-\includegraphics[height=4.4cm]{figs/remix10-24.png}
-\end{center}
-\src{Cunningham (2025), Figure 10.24.}
-\end{column}
-
-\begin{column}{0.48\linewidth}
-\small
-
-\begin{itemize}
-\tightlist
-\item
-  Honest DiD on the average of the four post lags, \(0.234\).
-\item
-  Relative magnitudes: the set excludes zero up to \(M = 1.5\),
-  post-period violations one and a half times the worst pre-period
-  violation.
-\item
-  The result survives.
-\item
-  Cunningham was sceptical and now is not: a different estimator, a
-  checklist and tolerant bounds all agree.
-\end{itemize}
-\end{column}
-\end{columns}
-\end{frame}
-
-\begin{frame}{Step 10: when to walk away}
-\protect\phantomsection\label{step-10-when-to-walk-away}
-\begin{itemize}
-\tightlist
-\item
-  Every estimator in these two lectures rests on parallel trends.
-\item
-  Put the design down when you cannot believe it with a straight face:
-
-  \begin{itemize}
-  \tightlist
-  \item
-    the selection mechanism in Ghanem, Sant'Anna and Wüthrich (2024) is
-    clearly at work;
-  \item
-    common support is unattainable;
-  \item
-    the pre-trends are a roller coaster;
-  \item
-    the bounds collapse at \(M = 0.2\).
-  \end{itemize}
-\item
-  Imbens's ``DDDiD'': Don't Do Diff-in-Diff.
-\item
-  Next lecture: one of the alternatives, synthetic control.
+  Use it as the template for your own DiD project in this course.
 \end{itemize}
 \end{frame}
 
@@ -2620,25 +1926,26 @@ defaults) \normalsize
   \textbf{Build, then aggregate.} CS estimates each \(\text{ATT}(g,t)\)
   as a clean \(2 \times 2\) and averages with weights you choose.
 \item
-  \textbf{Honest estimators may target less.} A group-time ATT without
-  an untreated comparison is not identified by anyone; say what you
-  estimate.
+  \textbf{Clean estimators may cover fewer effects.} A group-time ATT
+  without an untreated comparison is not identified by anyone; say what
+  you estimate.
 \item
   \textbf{TWFE event studies are contaminated} when cohorts have
-  different effect paths, or when software drops periods. Sun--Abraham's
-  interaction weights fix it.
+  different effect paths. Sun--Abraham's interaction weights fix it.
 \item
   \textbf{dCDH} handles treatments that switch off; \textbf{imputation}
   buys efficiency with stronger parallel trends. Choose by the
   assumption.
 \item
-  \textbf{Read event studies carefully}: long differences vs.~short
-  gaps, the imputation kink, honest bounds instead of ``the pre-trends
-  look fine.''
+  \textbf{Read event studies carefully.} Know whether the pre-period
+  coefficients are long or short differences before comparing them with
+  the post-period ones.
 \item
-  \textbf{Checklist.} Parameter, cohorts, rollout, controls, covariates,
-  balance; then the outcome, the estimator, the bounds. If it is not
-  credible, walk away.
+  \textbf{Honest DiD} replaces ``the pre-trends look fine'' with a
+  breakdown value, read against what set the timing.
+\item
+  \textbf{Checklist: read Cunningham (2025), Chapter 10.} If the design
+  is not credible, walk away.
 \end{enumerate}
 \end{frame}
 
@@ -2677,8 +1984,7 @@ defaults) \normalsize
   Doctrine. \emph{Journal of Human Resources} 48(3), 821--854.
 \item
   Cunningham, S. (2025). \emph{Causal Inference: The Remix}, ch.~10 ---
-  the source for this lecture, including the Baker simulation data and
-  the reproduced figures.
+  the source for this lecture, including the reproduced figures.
 \item
   Cunningham, J. and A. Goodman-Bacon (2024). Legal Services, Divorce
   and Welfare. Working paper.
@@ -2742,18 +2048,19 @@ defaults) \normalsize
 \protect\phantomsection\label{stata-the-estimators-of-this-lecture}
 \begin{Shaded}
 \begin{Highlighting}[]
-\KeywordTok{use}\NormalTok{ https:}\CommentTok{//raw.githubusercontent.com/scunning1975/mixtape/master/baker.dta, clear}
-\KeywordTok{areg} \FunctionTok{y}\NormalTok{ i.}\FunctionTok{year}\NormalTok{ treat, a(id) }\KeywordTok{robust}                    \CommentTok{// TWFE static = {-}6.69}
-\NormalTok{bacondecomp }\FunctionTok{y}\NormalTok{ treat, ddetail                         }\CommentTok{// Goodman{-}Bacon weights and 2x2s}
-\NormalTok{csdid }\FunctionTok{y}\NormalTok{, ivar(id) time(}\FunctionTok{year}\NormalTok{) gvar(treat\_date)        }\CommentTok{// csdid 2.0: not{-}yet{-}treated, long diffs}
-\KeywordTok{estat}\NormalTok{ simple                                         }\CommentTok{// 68.3}
-\KeywordTok{estat} \FunctionTok{group}                                          \CommentTok{// 56}
-\KeywordTok{estat}\NormalTok{ calendar                                       }\CommentTok{// by calendar year}
-\KeywordTok{estat}\NormalTok{ event                                          }\CommentTok{// by relative time (event study)}
-\NormalTok{eventstudyinteract }\FunctionTok{y}\NormalTok{ lead* lag*, cohort(treat\_date) control\_cohort(}\FunctionTok{last}\NormalTok{) absorb(id }\FunctionTok{year}\NormalTok{)}
-\NormalTok{did\_imputation }\FunctionTok{y}\NormalTok{ id }\FunctionTok{year}\NormalTok{ treat\_date, autosample      }\CommentTok{// Borusyak{-}Jaravel{-}Spiess}
-\NormalTok{did\_multiplegt\_dyn }\FunctionTok{y}\NormalTok{ id }\FunctionTok{year}\NormalTok{ treat                   }\CommentTok{// de Chaisemartin{-}D\textquotesingle{}Haultfoeuille}
-\NormalTok{twowayfeweights }\FunctionTok{y}\NormalTok{ id }\FunctionTok{year}\NormalTok{ treat, }\DecValTok{type}\NormalTok{(feTR)          }\CommentTok{// share of negative TWFE weights}
+\NormalTok{* The three{-}}\FunctionTok{group}\NormalTok{ example with 50 firms a }\FunctionTok{group}\NormalTok{: Part 2 }\KeywordTok{of}\NormalTok{ 08b\_did\_staggered\_sim.}\KeywordTok{do}
+\NormalTok{* first = period }\KeywordTok{of}\NormalTok{ first treatment (0 }\KeywordTok{if}\NormalTok{ never); cohort = first, }\FunctionTok{missing} \KeywordTok{if}\NormalTok{ never; D = treated now}
+\NormalTok{reghdfe }\FunctionTok{y}\NormalTok{ D, absorb(id t) }\KeywordTok{cluster}\NormalTok{(id)                }\CommentTok{// TWFE: 1.25}
+\NormalTok{bacondecomp }\FunctionTok{y}\NormalTok{ D, ddetail                             }\CommentTok{// Goodman{-}Bacon weights and 2x2s}
+\NormalTok{csdid }\FunctionTok{y}\NormalTok{, ivar(id) time(t) gvar(first)                }\CommentTok{// csdid 2.0: not{-}yet{-}treated, long diffs}
+\KeywordTok{estat}\NormalTok{ simple                                         }\CommentTok{// 3.67}
+\KeywordTok{estat} \FunctionTok{group}                                          \CommentTok{// E: 5   L: 1}
+\KeywordTok{estat}\NormalTok{ event                                          }\CommentTok{// 0 0 | 1.5 2.5 6 8}
+\NormalTok{eventstudyinteract }\FunctionTok{y}\NormalTok{ lead* lag*, cohort(cohort) control\_cohort(never) }\CommentTok{///}
+\NormalTok{    absorb(i.id i.t) }\KeywordTok{vce}\NormalTok{(}\KeywordTok{cluster}\NormalTok{ id)                 }\CommentTok{// 0 0 | 1.5 2.5 6 8}
+\NormalTok{did\_imputation }\FunctionTok{y}\NormalTok{ id t cohort, autosample minn(0)     }\CommentTok{// 3.67}
+\NormalTok{did\_multiplegt\_dyn }\FunctionTok{y}\NormalTok{ id t D, }\KeywordTok{effects}\NormalTok{(4) placebo(2) }\KeywordTok{cluster}\NormalTok{(id)   }\CommentTok{// 1.5 2.5 6 8}
+\NormalTok{twowayfeweights }\FunctionTok{y}\NormalTok{ id t D, }\DecValTok{type}\NormalTok{(feTR)                 }\CommentTok{// two negative weights, sum {-}2/16}
 \NormalTok{honestdid, pre(1/4) }\KeywordTok{post}\NormalTok{(5/8) mvec(0(0.5)2)          }\CommentTok{// Rambachan{-}Roth, after an event study}
 \end{Highlighting}
 \end{Shaded}
@@ -2767,26 +2074,6 @@ defaults) \normalsize
   \texttt{HonestDiD}. This deck computes the Bacon decomposition, CS and
   the imputation estimator from group means with \texttt{fixest} and
   base R only.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Step 1 (backup): when the two averages diverge}
-\protect\phantomsection\label{step-1-backup-when-the-two-averages-diverge}
-\begin{center}
-\includegraphics[width=0.84\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/texas-1.pdf}
-\end{center}
-
-\src{Simulated, after Cunningham (2025), Figure 10.16: the people with the largest effects live in the five big urban counties.}
-
-\begin{itemize}
-\tightlist
-\item
-  They diverge when effects are \textbf{heterogeneous} and people
-  \textbf{sort} on them (Solon, Haider and Wooldridge 2015). Per person:
-  \(2\). Per county: \(-0.88\).
-\item
-  Neither is biased. Choose by \textbf{who decides}: a mayor cares about
-  the average municipality, a ministry about the average person.
 \end{itemize}
 \end{frame}
 
@@ -2896,6 +2183,447 @@ one regression}
   \(\bar x^{mid} - \bar x^{post}\) is \(l\) vs \(k\) because the gap
   \(\bar y_k - \bar y_l\) \textbf{falls} by \(l\)'s effect when \(l\)
   switches on.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: the third \(2 \times 2\), steps 1 and 2: name each
+average}
+\protect\phantomsection\label{backup-the-third-2-times-2-steps-1-and-2-name-each-average}
+These three slides derive the third formula on ``The three kinds, as
+formulas''. On them, \(post\) means \(post(l)\).
+
+\textbf{Step 1.} Write the \(2 \times 2\) in observed averages: \[
+\hat\delta^{2\times2}_{lk} = \big(\bar y_l^{\,post} - \bar y_l^{\,mid}\big) - \big(\bar y_k^{\,post} - \bar y_k^{\,mid}\big).
+\]
+
+\textbf{Step 2.} With no anticipation, say which potential outcome each
+average is:
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+Observed average & Estimates & Because \\
+\midrule
+$\bar y_l^{\,post}$ & $E[Y^1_l \mid post]$ & $l$ is treated \\
+$\bar y_l^{\,mid}$ & $E[Y^0_l \mid mid]$ & $l$ is not yet treated \\
+$\bar y_k^{\,post}$ & $E[Y^1_k \mid post]$ & $k$ is treated \\
+$\bar y_k^{\,mid}$ & $E[Y^{\mathbf{1}}_k \mid mid]$ & $k$ is \textbf{already} treated \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  Three of the four are \(Y^1\). In Lecture 7's \(2 \times 2\), and in
+  the first two kinds here, only one is.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: the third \(2 \times 2\), step 3: add zeros}
+\protect\phantomsection\label{backup-the-third-2-times-2-step-3-add-zeros}
+An effect is \(Y^1\) minus \(Y^0\) in the \textbf{same} group and
+window. Three \(Y^0\)'s are missing, so add and subtract each one: \[
+\begin{aligned}
+\hat\delta^{2\times2}_{lk} ={}& E[Y^1_l \mid post] - E[Y^0_l \mid mid] - E[Y^1_k \mid post] + E[Y^1_k \mid mid] \\[3pt]
+&+ \underbrace{E[Y^0_l \mid post] - E[Y^0_l \mid post]}_{=\,0} \\
+&+ \underbrace{E[Y^0_k \mid post] - E[Y^0_k \mid post]}_{=\,0} \\
+&+ \underbrace{E[Y^0_k \mid mid] - E[Y^0_k \mid mid]}_{=\,0} .
+\end{aligned}
+\]
+
+\begin{itemize}
+\tightlist
+\item
+  None of the three added \(Y^0\)'s is observed. They are \(l\)'s and
+  \(k\)'s untreated outcomes in windows where both are treated.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: the third \(2 \times 2\), step 4: regroup the ten
+terms}
+\protect\phantomsection\label{backup-the-third-2-times-2-step-4-regroup-the-ten-terms}
+\[
+\begin{aligned}
+\hat\delta^{2\times2}_{lk} ={}& \underbrace{E[Y^1_l \mid post] - E[Y^0_l \mid post]}_{\text{ATT}_l(post)} \\[2pt]
+&+ \underbrace{\big(E[Y^0_l \mid post] - E[Y^0_l \mid mid]\big) - \big(E[Y^0_k \mid post] - E[Y^0_k \mid mid]\big)}_{\text{PT bias: } l\text{'s untreated change minus } k\text{'s}} \\[2pt]
+&- \underbrace{\Big[\big(E[Y^1_k \mid post] - E[Y^0_k \mid post]\big) - \big(E[Y^1_k \mid mid] - E[Y^0_k \mid mid]\big)\Big]}_{\text{ATT}_k(post) \,-\, \text{ATT}_k(mid)} .
+\end{aligned}
+\]
+
+\begin{itemize}
+\tightlist
+\item
+  First line: what we want. Second line: zero if \(l\) and \(k\) have
+  parallel untreated trends.
+\item
+  Third line: new. It is there because \(k\)'s two averages were both
+  \(Y^1\).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: the weight against the never-treated group}
+\protect\phantomsection\label{backup-the-weight-against-the-never-treated-group}
+With only \(k\) and \(U\), \(D_{it} = G_i \times P_t\): in group \(k\),
+times after \(k\)'s date. A \(0/1\) variable with mean \(p\) has
+variance \(p(1-p)\), so the treatment variance is a \textbf{product} of
+two such terms.
+
+\begin{center}\small
+\begin{tabular}{lcc}
+\toprule
+ & $k$ vs $U$ & $l$ vs $U$ \\
+\midrule
+Control & never treated & never treated \\
+Window & $pre(k)$ and $post(k)$ & $pre(l)$ and $post(l)$ \\
+Window's share of the panel & $1$ & $1$ \\
+Group that switches on & $k$ & $l$ \\
+Share of the window it is treated, $p$ & $\bar D_k$ & $\bar D_l$ \\[2pt]
+Treatment variance & $n_{kU}(1 - n_{kU}) \times p(1-p)$ & $n_{lU}(1 - n_{lU}) \times p(1-p)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  The weights, with \(n_{kU} = n_k/(n_k + n_U)\) and \(n_{lU}\)
+  likewise: \[
+  s_{kU} = \frac{\big[(n_k + n_U) \times 1\big]^2\, \hat V^{D}_{kU}}{\widehat{\text{Var}}(\tilde D)} = \frac{n_k n_U\, \bar D_k(1 - \bar D_k)}{\widehat{\text{Var}}(\tilde D)}, \qquad s_{lU} = \frac{n_l n_U\, \bar D_l(1 - \bar D_l)}{\widehat{\text{Var}}(\tilde D)} .
+  \]
+\item
+  New Jersey and New York, 1990--95: \(p = \tfrac46\) and \(\tfrac36\),
+  so \(p(1-p) = 0.222\) and \(0.250\).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: timing pairs, the same variance inside a shorter
+window}
+\protect\phantomsection\label{backup-timing-pairs-the-same-variance-inside-a-shorter-window}
+The same table for a timing pair. The window is now \textbf{part} of the
+panel, and \(n_{kl} = n_k/(n_k + n_l)\).
+
+\begin{center}\small
+\begin{tabular}{lcc}
+\toprule
+ & $k$ vs $l$ & $l$ vs $k$ \\
+\midrule
+Control & not yet treated & already treated \\
+Window & $pre(k)$ and $mid$ & $mid$ and $post(l)$ \\
+Window's share of the panel & $1 - \bar D_l$ & $\bar D_k$ \\
+Group that switches on & $k$ & $l$ \\
+Share of the window it is treated, $p$ & $\dfrac{\bar D_k - \bar D_l}{1 - \bar D_l}$ & $\dfrac{\bar D_l}{\bar D_k}$ \\[8pt]
+Treatment variance & $n_{kl}(1 - n_{kl}) \times p(1-p)$ & $n_{kl}(1 - n_{kl}) \times p(1-p)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  The subsample's size now has a time dimension as well: \[
+  s_{kl} = \frac{\big[(n_k + n_l)(1 - \bar D_l)\big]^2\, \hat V^{D}_{kl}}{\widehat{\text{Var}}(\tilde D)}, \qquad s_{lk} = \frac{\big[(n_k + n_l)\,\bar D_k\big]^2\, \hat V^{D}_{lk}}{\widehat{\text{Var}}(\tilde D)} .
+  \]
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: the weights, read as window lengths}
+\protect\phantomsection\label{backup-the-weights-read-as-window-lengths}
+Two dates cut the panel into three windows, with shares
+\(pre(k) = 1 - \bar D_k\), \(\;mid = \bar D_k - \bar D_l\),
+\(\;post(l) = \bar D_l\).
+
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+$2 \times 2$ & Term in the weight & Treated window $\times$ untreated window & NJ and NY, 1990--95 \\
+\midrule
+$k$ vs $U$ & $\bar D_k(1 - \bar D_k)$ & $[mid + post(l)] \times pre(k)$ & $\tfrac46 \times \tfrac26 = 0.222$ \\[2pt]
+$l$ vs $U$ & $\bar D_l(1 - \bar D_l)$ & $post(l) \times [pre(k) + mid]$ & $\tfrac36 \times \tfrac36 = 0.250$ \\[2pt]
+$k$ vs $l$ & $(\bar D_k - \bar D_l)(1 - \bar D_k)$ & $mid \times pre(k)$ & $\tfrac16 \times \tfrac26 = 0.056$ \\[2pt]
+$l$ vs $k$ & $\bar D_l\,(\bar D_k - \bar D_l)$ & $post(l) \times mid$ & $\tfrac36 \times \tfrac16 = 0.083$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  Each term: how long the switching group is \textbf{treated} in that
+  \(2 \times 2\), times how long \textbf{untreated}.
+\item
+  \(k\) vs \(l\) stops at \(l\)'s date: \(k\) is treated only in
+  \(mid\). \(l\) vs \(k\) starts at \(k\)'s date: \(l\) is untreated
+  only in \(mid\).
+\item
+  Strictly, the variance inside a window is \(p(1-p)\). Each term is
+  that times the window's share of the panel, squared.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: timing pairs, how much weight goes to the
+forbidden one?}
+\protect\phantomsection\label{backup-timing-pairs-how-much-weight-goes-to-the-forbidden-one}
+\begin{itemize}
+\tightlist
+\item
+  Divide the two weights. Group sizes cancel: \[
+  \frac{s_{kl}}{s_{lk}} = \frac{1 - \bar D_k}{\bar D_l} = \frac{\text{share of the panel before } k\text{'s date}}{\text{share of the panel after } l\text{'s date}} .
+  \]
+\item
+  New Jersey (\(k\), treated from 1992) and New York (\(l\), from 1993),
+  panel 1990--95:
+\end{itemize}
+
+\begin{center}\small
+\begin{tabular}{lcc}
+\toprule
+ & NJ vs NY & NY vs NJ (forbidden) \\
+\midrule
+Window & 1990--92 & 1992--95 \\
+Window's share of the panel & $3/6$ & $4/6$ \\
+Share of the window treated, $p$ & $1/3$ (NJ) & $3/4$ (NY) \\
+$(\text{window share})^2 \times p(1-p)$ & $\tfrac14 \times \tfrac29 = 0.056$ & $\tfrac49 \times \tfrac{3}{16} = 0.083$ \\
+Share of the pair's weight & $40\%$ & $\mathbf{60\%}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  The forbidden comparison gets \textbf{more} weight when both groups
+  are treated early: a short \(pre(k)\) and a long \(post(l)\).
+\item
+  Nobody chose \(40/60\). It follows from the dates \(1990\), \(1992\),
+  \(1993\) and \(1995\).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: constant effects vs.~dynamic effects}
+\protect\phantomsection\label{backup-constant-effects-vs.-dynamic-effects}
+\begin{columns}[T]
+\begin{column}{0.5\linewidth}
+\begin{center}
+\includegraphics[width=0.74\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/eff-const-1.pdf}
+\end{center}
+
+\begin{center}\footnotesize Constant: $\text{ATT}_1 = \text{ATT}_2$, $\Delta\text{ATT} = 0$\end{center}
+\end{column}
+
+\begin{column}{0.5\linewidth}
+\begin{center}
+\includegraphics[width=0.74\linewidth,height=\textheight,keepaspectratio]{08b_did_staggered_files/figure-beamer/eff-dyn-1.pdf}
+\end{center}
+
+\begin{center}\footnotesize Dynamic: $\text{ATT}_2 > \text{ATT}_1$, $\Delta\text{ATT} > 0$\end{center}
+\end{column}
+\end{columns}
+
+\src{After Cunningham (2025), Figures 10.8 and 10.9.}
+
+\begin{itemize}
+\tightlist
+\item
+  Under parallel trends,
+  \(\hat\delta^{TWFE} = \text{VWATT} - \Delta\text{ATT}\). If effects
+  grow, TWFE is biased \textbf{toward zero}.
+\item
+  \(\text{VWATT} = 10\), \(\Delta\text{ATT} = 3\): estimate \(7\).
+  \(\Delta\text{ATT} = 11\): estimate \(-1\). \textbf{The sign flips.}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: contamination in a two-cohort example}
+\protect\phantomsection\label{backup-contamination-in-a-two-cohort-example}
+These four slides solve a TWFE event study by hand, to show what is
+inside a pre-period coefficient. Three periods (\(t = 0, 1, 2\)). Cohort
+1 is treated in period 1, cohort 2 in period 2. With no never-treated
+group, \textbf{two} relative periods must be left out: \(\ell = -1\),
+the usual baseline, and here \(\ell = +1\). Dummies for
+\(\ell \in \{-2, 0\}\) remain. The regression says each cohort-period
+average is:
+
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+ & $t = 0$ & $t = 1$ & $t = 2$ \\
+\midrule
+Cohort 1 & $\alpha_1 + \lambda_0$ & $\alpha_1 + \lambda_1 + \mu_0$ & $\alpha_1 + \lambda_2$ \\
+ & {\footnotesize $\ell = -1$, baseline} & {\footnotesize $\ell = 0$} & {\footnotesize $\ell = +1$, left out} \\[3pt]
+Cohort 2 & $\alpha_2 + \lambda_0 + \mu_{-2}$ & $\alpha_2 + \lambda_1$ & $\alpha_2 + \lambda_2 + \mu_0$ \\
+ & {\footnotesize $\ell = -2$} & {\footnotesize $\ell = -1$, baseline} & {\footnotesize $\ell = 0$} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  Six averages \(\bar y_{e,t}\) and six free parameters (set
+  \(\lambda_0 = 0\)). The regression fits every average
+  \textbf{exactly}.
+\item
+  So \(\hat\mu_{-2}\) can be solved for by hand, and we can see which
+  averages it uses.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: solving for \(\hat\mu_{-2}\)}
+\protect\phantomsection\label{backup-solving-for-hatmu_-2}
+\begin{itemize}
+\tightlist
+\item
+  Cohort 2's row: its change back from the baseline, corrected for the
+  time effect. \[
+  \hat\mu_{-2} = (\bar y_{2,0} - \bar y_{2,1}) + (\hat\lambda_1 - \hat\lambda_0).
+  \]
+\item
+  A clean design takes \(\hat\lambda_1 - \hat\lambda_0\) from a group
+  untreated in both periods. Here there is none. Cohort 1's row gives it
+  only together with \(\hat\mu_0\): \[
+  \hat\lambda_1 - \hat\lambda_0 = (\bar y_{1,1} - \bar y_{1,0}) - \hat\mu_0 .
+  \]
+\item
+  And \(\hat\mu_0\) needs the time effect to period 2, which only cohort
+  1's \textbf{left-out} period supplies: \[
+  \hat\mu_0 = \tfrac12\big[(\bar y_{1,1} - \bar y_{1,0}) + (\bar y_{2,2} - \bar y_{2,1}) - (\bar y_{1,2} - \bar y_{1,0})\big].
+  \]
+\item
+  Substitute: \[
+  \hat\mu_{-2} = (\bar y_{2,0} - \bar y_{2,1}) + \tfrac12(\bar y_{1,1} - \bar y_{1,0}) - \tfrac12(\bar y_{2,2} - \bar y_{2,1}) + \tfrac12(\bar y_{1,2} - \bar y_{1,0}).
+  \]
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: what is inside \(\hat\mu_{-2}\)}
+\protect\phantomsection\label{backup-what-is-inside-hatmu_-2}
+Write each average as an untreated outcome plus an effect:
+\(\bar y_{e,t} = \bar Y^0_{e,t} + \text{CATT}_{e,\,t-e}\). Here
+\(\text{CATT}_{e,\ell}\) is the effect on cohort \(e\), \(\ell\) periods
+after treatment: Section 2's \(\text{ATT}(g, g + \ell)\) with \(e = g\).
+Under parallel trends the \(Y^0\) parts of the four changes cancel,
+leaving \[
+\hat\mu_{-2} = \underbrace{\text{CATT}_{2,-2}}_{\text{own}} + \underbrace{\tfrac12\text{CATT}_{1,0} - \tfrac12\text{CATT}_{2,0}}_{\text{other included}} + \underbrace{\tfrac12\text{CATT}_{1,1} - \text{CATT}_{1,-1} - \tfrac12\text{CATT}_{2,-1}}_{\text{excluded}}.
+\]
+
+\begin{itemize}
+\tightlist
+\item
+  A \textbf{pre-period} coefficient, built from six cohort-period
+  effects, three of them \textbf{post-treatment}.
+\item
+  Now switch on the three assumptions one at a time.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: switching on the assumptions}
+\protect\phantomsection\label{backup-switching-on-the-assumptions}
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Parallel trends} makes every term a causal effect rather than
+  a trend difference.
+\item
+  \textbf{No anticipation} deletes the three pre-period terms.
+\item
+  \textbf{Homogeneous profiles} make
+  \(\text{CATT}_{1,0} = \text{CATT}_{2,0}\), so the middle cancels.
+\end{itemize}
+
+\vspace{0.4em}
+
+\begin{itemize}
+\tightlist
+\item
+  What survives is \(\tfrac12\text{CATT}_{1,1}\): a ``pre-trend'' made
+  of a \textbf{post-treatment effect from an excluded period}.
+\item
+  Nobody excludes a post period on purpose. Software does it when no
+  unit is untreated: relative time is then collinear with the fixed
+  effects, and some lags are dropped without warning. Binning distant
+  lags into the reference group does it too.
+\item
+  With heterogeneous profiles the middle term survives as well.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: the four weight formulas}
+\protect\phantomsection\label{backup-the-four-weight-formulas}
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+$2 \times 2$ & Control & Weight \\
+\midrule
+$k$ vs $U$ & never treated & $s_{kU} = n_k\, n_U\; \bar D_k(1 - \bar D_k) \,\big/\, \widehat{\text{Var}}(\tilde D)$ \\[3pt]
+$l$ vs $U$ & never treated & $s_{lU} = n_l\, n_U\; \bar D_l(1 - \bar D_l) \,\big/\, \widehat{\text{Var}}(\tilde D)$ \\[3pt]
+$k$ vs $l$ & not yet treated & $s_{kl} = n_k\, n_l\; (\bar D_k - \bar D_l)(1 - \bar D_k) \,\big/\, \widehat{\text{Var}}(\tilde D)$ \\[3pt]
+$l$ vs $k$ & already treated & $s_{lk} = n_k\, n_l\; \bar D_l\,(\bar D_k - \bar D_l) \,\big/\, \widehat{\text{Var}}(\tilde D)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  \(n_k\): group \(k\)'s share of the units. \(\bar D_k\): the share of
+  periods in which \(k\) is treated. \(k\) is the earlier group, so
+  \(\bar D_k > \bar D_l\).
+\item
+  On the example, \(n_E = n_L = n_N = 1/3\), \(\bar D_E = 4/5\) and
+  \(\bar D_L = 2/5\). The four weights are \(4/16\), \(6/16\), \(2/16\)
+  and \(4/16\).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: \(\text{ATT}(g,t)\) with covariates, the IPW form}
+\protect\phantomsection\label{backup-textattgt-with-covariates-the-ipw-form}
+With \(C = 1\) for the controls and the score
+\(p_g(X) = \Pr(G_g = 1 \mid X, G_g + C = 1)\): \[
+\text{ATT}(g,t) = \mathbb{E}\!\left[\left(\frac{G_g}{\mathbb{E}[G_g]} - \frac{\frac{p_g(X) C}{1 - p_g(X)}}{\mathbb{E}\!\left[\frac{p_g(X) C}{1 - p_g(X)}\right]}\right)\big(Y_t - Y_{g-1}\big)\right].
+\]
+
+\begin{itemize}
+\tightlist
+\item
+  This is 8a's ``Estimator 1'' with \(D = G_g\) and
+  \(\Delta Y = Y_t - Y_{g-1}\).
+\item
+  The score is re-estimated for every cohort, because the pool of
+  untreated controls shrinks.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: \(\text{DID}_\ell\), the formula and the example}
+\protect\phantomsection\label{backup-textdid_ell-the-formula-and-the-example}
+Group \(g\) first switches in period \(F\). Its baseline is period
+\(F - 1\). For \(\ell = 1, 2, \dots\): \[
+\text{DID}_{g,\ell} = \underbrace{\big(Y_{g,\,F-1+\ell} - Y_{g,\,F-1}\big)}_{g\text{'s change over } \ell \text{ periods}} - \underbrace{\text{average over } c \text{ of } \big(Y_{c,\,F-1+\ell} - Y_{c,\,F-1}\big)}_{\text{controls } c\text{: not switched by period } F-1+\ell} .
+\]
+
+\begin{center}\small
+\begin{tabular}{clllcc}
+\toprule
+$\ell$ & Group & Its change & Not switched yet: their change & Estimate & $\text{DID}_\ell$ \\
+\midrule
+1 & E & $14 - 11 = 3$ & L, N: $1$ & $2$ & \\
+1 & L & $25 - 23 = 2$ & N: $1$ & $1$ & $1.5$ \\
+2 & E & $17 - 11 = 6$ & L, N: $2$ & $4$ & \\
+2 & L & $26 - 23 = 3$ & N: $2$ & $1$ & $2.5$ \\
+3 & E & $20 - 11 = 9$ & N: $3$ (L has switched) & $6$ & $6$ \\
+4 & E & $23 - 11 = 12$ & N: $4$ & $8$ & $8$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  E switches in period 2 (baseline: period 1). L switches in period 4
+  (baseline: period 3).
+\item
+  As \(\ell\) grows, the baseline stays at \(F - 1\), the control group
+  shrinks, and fewer switching groups are left.
 \end{itemize}
 \end{frame}
 

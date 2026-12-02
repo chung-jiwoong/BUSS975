@@ -22,8 +22,12 @@ Course materials for BUSS975, including lecture slides and problem sets.
 | 6a. Causal Panel Designs | [Slides][panel-a-pdf] | [Problem][panel-a-ps] | [Hints][panel-a-hints] |
 | 6b. Dynamic Panel Models (not covered in class) | [Slides][panel-b-pdf] | | |
 | 7. Difference-in-Differences: Fundamentals | [Slides][did-a-pdf] | [Problem][did-a-ps] | [Hints][did-a-hints] |
-| 8a. Difference-in-Differences: Composition, Triple Differences and Covariates | [Slides][did-8a-pdf] | | |
-| 8b. Difference-in-Differences: Staggered Adoption (incomplete draft; will change) | [Slides][did-8b-pdf] | | |
+| 8a. Difference-in-Differences: Composition, Triple Differences and Covariates | [Slides][did-8a-pdf] | [Problem][did-8a-ps] | [Hints][did-8a-hints] |
+| 8b. Difference-in-Differences: Staggered Adoption | [Slides][did-8b-pdf] | [Problem][did-8b-ps] | [Hints][did-8b-hints] |
+
+## Practice Final Exam
+
+[Practice Final Exam][final-practice] (120 minutes, closed book)
 
 
 
@@ -62,7 +66,11 @@ Course materials for BUSS975, including lecture slides and problem sets.
 [did-a-pdf]: https://chung-jiwoong.github.io/BUSS975/notes/07_DiD/07_did_fundamentals.pdf
 [did-a-ps]:  https://chung-jiwoong.github.io/BUSS975/notes/07_DiD/07_did_PS.pdf
 [did-8a-pdf]: https://chung-jiwoong.github.io/BUSS975/notes/08_DiD_complex/08a_did_covariates.pdf
+[did-8a-ps]:  https://chung-jiwoong.github.io/BUSS975/notes/08_DiD_complex/08a_did_PS.pdf
 [did-8b-pdf]: https://chung-jiwoong.github.io/BUSS975/notes/08_DiD_complex/08b_did_staggered.pdf
+[did-8b-ps]:  https://chung-jiwoong.github.io/BUSS975/notes/08_DiD_complex/08b_did_PS.pdf
+
+[final-practice]: https://chung-jiwoong.github.io/BUSS975/notes/exam/BUSS975_final_2026_practice.pdf
 
 [caus-hints]:    https://chung-jiwoong.github.io/BUSS975/notes/01_Causality/01_causality_PS_hints_short.pdf
 [dag-hints]:     https://chung-jiwoong.github.io/BUSS975/notes/02_DAG/02_dag_PS_hints_short.pdf
@@ -72,6 +80,8 @@ Course materials for BUSS975, including lecture slides and problem sets.
 [iv-b-hints]:    https://chung-jiwoong.github.io/BUSS975/notes/05_IV/05b_iv_PS_hints_short.pdf
 [panel-a-hints]: https://chung-jiwoong.github.io/BUSS975/notes/06_Panel/06a_panel_PS_hints_short.pdf
 [did-a-hints]:   https://chung-jiwoong.github.io/BUSS975/notes/07_DiD/07_did_PS_hints_short.pdf
+[did-8a-hints]:  https://chung-jiwoong.github.io/BUSS975/notes/08_DiD_complex/08a_did_PS_hints_short.pdf
+[did-8b-hints]:  https://chung-jiwoong.github.io/BUSS975/notes/08_DiD_complex/08b_did_PS_hints_short.pdf
 
 <!--
 

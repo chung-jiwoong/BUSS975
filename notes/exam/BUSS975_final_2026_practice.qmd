@@ -1,0 +1,270 @@
+---
+title: "Practice Final Exam"
+subtitle: "BUSS975: Causal Inference in Financial Research, Fall 2026"
+format:
+  pdf:
+    papersize: letter
+    geometry:
+      - margin=1in
+    fontsize: 11pt
+    number-sections: false
+    toc: false
+    colorlinks: false
+    pdf-engine: pdflatex
+    pdf-engine-opts:
+      - "-interaction=nonstopmode"
+    include-in-header:
+      text: |
+        \newcommand{\indep}{\perp\!\!\!\perp}
+        \usepackage{booktabs}
+        \usepackage{tikz}
+        \usetikzlibrary{arrows.meta,positioning,calc}
+        \tikzset{
+          dnode/.style={circle,draw,thick,minimum size=8mm,inner sep=1pt,font=\small},
+          unode/.style={circle,draw,thick,dashed,minimum size=8mm,inner sep=1pt,font=\small},
+          de/.style={-{Stealth[length=2.2mm]},thick},
+          dde/.style={-{Stealth[length=2.2mm]},thick,dashed}
+        }
+---
+
+**Time: 120 minutes. Eight questions, 100 points. Closed book.**
+
+- All arithmetic can be done by hand. Fractions are acceptable answers.
+- Where a part asks you to explain, answer in **at most three sentences**. Precision is graded, not length.
+- Formulas you need are given in the question.
+
+## Question 1. Potential outcomes and selection (12 points)
+
+A regulator can inject capital into banks. $Y$ is lending growth (%) over the next year. The potential outcomes of eight banks are:
+
+\begin{center}
+\small
+\begin{tabular}{lcccccccc}
+\toprule
+Bank & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+\midrule
+$Y^0$ & 1 & 3 & 2 & 6 & 7 & 8 & 9 & 8 \\
+$Y^1$ & 7 & 8 & 5 & 8 & 8 & 9 & 9 & 6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The regulator has perfect foresight and treats the four banks with the **largest treatment effects**.
+
+(a) (4 points) Compute each bank's effect and say which banks are treated. Compute the ATE, the ATT and the ATU.
+
+(b) (2 points) Compute the simple difference in outcomes, $SDO = E[Y \mid D = 1] - E[Y \mid D = 0]$, from the data an econometrician would observe.
+
+(c) (3 points) Verify numerically that
+$$
+SDO = ATE + \underbrace{E[Y^0 \mid D = 1] - E[Y^0 \mid D = 0]}_{\text{selection bias}} + \underbrace{(1 - \pi)(ATT - ATU)}_{\text{heterogeneous-effect bias}},
+$$
+where $\pi$ is the share treated. Which term makes a helpful programme look harmful here?
+
+(d) (3 points) A colleague says: "With $10{,}000$ banks the bias would disappear." Is that right? What would the SDO equal on average if the regulator chose the four banks by lottery, and why?
+
+\newpage
+
+## Question 2. Directed acyclic graphs (10 points)
+
+$U$ is unobserved. All other variables are observed.
+
+\begin{center}
+\begin{tikzpicture}
+\node[dnode] (D) at (0,0)   {$D$};
+\node[dnode] (M) at (2.2,0) {$M$};
+\node[dnode] (Y) at (4.4,0) {$Y$};
+\node[dnode] (X) at (2.2,1.4) {$X$};
+\node[unode] (U) at (4.4,1.4) {$U$};
+\node[dnode] (C) at (2.2,-1.4) {$C$};
+\draw[de] (D) -- (M);
+\draw[de] (M) -- (Y);
+\draw[de] (X) -- (D);
+\draw[de] (X) -- (Y);
+\draw[dde] (U) -- (Y);
+\draw[de] (D) -- (C);
+\draw[de] (Y) -- (C);
+\end{tikzpicture}
+\end{center}
+
+(a) (4 points) List every path from $D$ to $Y$. For each, say whether it is causal, a backdoor path, or neither, and whether it is open or closed before any conditioning.
+
+(b) (2 points) Which set of variables identifies the total effect of $D$ on $Y$? Does it matter that $U$ is unobserved?
+
+(c) (2 points) A coauthor adds $M$ and $C$ as controls "to be safe". Say what each one does to the estimate.
+
+(d) (2 points) A study of mutual fund performance uses only funds that are still alive at the end of the sample. Which of the mistakes in (c) is this, and why?
+
+## Question 3. Unconfoundedness and weighting (14 points)
+
+A bank grants credit lines ($D$) to firms. $Y$ is investment. Firms fall into two observable strata, and within each stratum the credit line is as good as randomly assigned.
+
+\begin{center}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Stratum & Firms & Treated & Control & Mean $Y$, treated & Mean $Y$, control \\
+\midrule
+A (small firms) & $100$ & $20$ & $80$ & $14$ & $10$ \\
+B (large firms) & $100$ & $80$ & $20$ & $30$ & $20$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(a) (4 points) Compute the propensity score and the effect in each stratum. Then compute the ATE and the ATT, and explain in one sentence why the ATT is larger.
+
+(b) (2 points) Compute the SDO, pooling the strata. Why is it so far above the ATE?
+
+(c) (4 points) Inverse probability weighting estimates
+$$
+\widehat{E[Y^1]} = \frac{1}{N}\sum_i \frac{D_i Y_i}{e(X_i)}, \qquad
+\widehat{E[Y^0]} = \frac{1}{N}\sum_i \frac{(1 - D_i) Y_i}{1 - e(X_i)} .
+$$
+Compute both and the implied ATE. Which treated firms get the largest weight, and why is that the right thing to do?
+
+(d) (2 points) Suppose stratum B had contained no control firms at all. Which of the ATE, ATT and ATU could you still compute? Give its value.
+
+(e) (2 points) After weighting, your balance table shows that firm size, leverage and industry are balanced across the two groups. What does this show, and what does it not show?
+
+\newpage
+
+## Question 4. Regression discontinuity (12 points)
+
+Students with a test score at or above a cutoff are **offered** a scholarship. Not all of them accept it, and a few students below the cutoff obtain it through an appeal.
+
+(a) (3 points) At the cutoff, the probability of holding the scholarship jumps by $0.25$ and the four-year graduation rate jumps by $6$ percentage points. Compute the fuzzy RD estimate. State precisely whose effect it is.
+
+(b) (3 points) At any given score you see only students on one side of the cutoff, so there is no common support. What assumption replaces it? State it in terms of potential outcomes.
+
+(c) (3 points) The approximate mean squared error of the local polynomial estimator with bandwidth $h$ is
+$$
+MSE(h) \approx B^2 h^{2(p+1)} + \frac{V}{nh},
+$$
+where $B$ measures curvature and $V$ noise. Without solving for $h$: which term grows when you widen the window, and which shrinks? Does more curvature call for a wider or a narrower window?
+
+(d) (3 points) The cutoff is published in advance and students may retake the test. What threat does this create, and which diagnostic would you run? What exactly does that diagnostic test?
+
+## Question 5. Instrumental variables and LATE (16 points)
+
+A state has more applicants for a health insurance programme than places. It draws $500$ winners by lottery from $1{,}000$ applicants. Winners may enrol; some losers obtain coverage in other ways.
+
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & Share insured & Share with a regular doctor \\
+\midrule
+Lottery winners ($Z = 1$) & $0.60$ & $0.50$ \\
+Lottery losers ($Z = 0$) & $0.10$ & $0.40$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(a) (4 points) Compute the first stage, the reduced form (the intention-to-treat effect) and the Wald estimate of the effect of insurance on having a regular doctor.
+
+(b) (4 points) Assuming no defiers, give the population shares of compliers, always-takers and never-takers. Describe each type in words for this lottery.
+
+(c) (2 points) The lottery is random. Why is a comparison of the insured with the uninsured still biased?
+
+(d) (3 points) The Wald estimate is the average effect for compliers under five assumptions: SUTVA, independence, exclusion, a first stage, and monotonicity. Which one can be tested with the data, and how? Give one concrete way exclusion could fail in this lottery.
+
+(e) (3 points) If monotonicity fails, with $C$ for compliers and $F$ for defiers,
+$$
+\delta_{\text{Wald}} = \frac{P(C)\,E[\Delta \mid C] - P(F)\,E[\Delta \mid F]}{P(C) - P(F)} .
+$$
+Take $P(C) = 0.3$, $P(F) = 0.2$, $E[\Delta \mid C] = 1$ and $E[\Delta \mid F] = 4$. Compute $\delta_{\text{Wald}}$. Every individual effect is positive: what went wrong?
+\newpage
+
+## Question 6. Panel data and fixed effects (12 points)
+
+The truth is $Y_{it} = 3 D_{it} + \alpha_i + \lambda_t$ with no noise, and year 2 is a boom: $\lambda_1 = 0$, $\lambda_2 = 2$.
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+Firm & $D$ in years $1, 2$ & $Y$ in year 1 & $Y$ in year 2 \\
+\midrule
+A & $0,\ 1$ & $6$ & $11$ \\
+B & $1,\ 1$ & $7$ & $9$ \\
+C & $0,\ 0$ & $2$ & $4$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(a) (2 points) Compute the pooled OLS estimate: the mean of $Y$ over the treated firm-years minus the mean over the untreated firm-years.
+
+(b) (3 points) With **firm effects only**, the estimate is $\sum \ddot D_{it} \ddot Y_{it} \big/ \sum \ddot D_{it}^2$, where $\ddot D_{it}$ and $\ddot Y_{it}$ are deviations from the firm's own mean. Compute it. Which firms contribute, and what still contaminates the estimate?
+
+(c) (3 points) With **firm and year effects** and two periods, the estimate is the slope of a regression of $\Delta Y_i$ on $\Delta D_i$ and a constant. Compute it. What do firms B and C contribute now?
+
+(d) (2 points) Suppose $D$ is a restructuring that firms adopt in year 2 **after a bad shock in year 1**. Which assumption fails, and in which direction is the estimate in (c) biased?
+
+(e) (2 points) You study a state-level policy with $50{,}000$ workers in $10$ states, of which $2$ are treated. At what level do you cluster? What goes wrong with the usual cluster-robust standard error here, and what would you use?
+
+## Question 7. Difference-in-differences: the $2 \times 2$ (10 points)
+
+From year 2, state $k$ guarantees small-business loans. State $U$ does nothing. Average loan originations per bank, in millions:
+
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & Year 1 & Year 2 \\
+\midrule
+Banks in $U$ & $10$ & $15$ \\
+Banks in $k$ & $20$ & $30$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(a) (3 points) Compute the DiD estimate in levels. Give the four coefficients of $Y_{it} = \alpha_0 + \alpha_1 \text{Treat}_i + \alpha_2 \text{Post}_t + \delta\,(\text{Treat}_i \times \text{Post}_t) + \varepsilon_{it}$.
+
+(b) (3 points) Compute the DiD estimate in logs. (You do not need a calculator: compare the two growth rates.) For each scale, give the untreated year-2 originations of banks in $k$ that the estimate assumes.
+
+(c) (2 points) Suppose that in truth banks in $k$ would have originated $27$ in year 2 without the guarantee. For the levels estimate, compute the ATT and the bias from non-parallel trends.
+
+(d) (2 points) The guarantee was announced a year before it took effect, and banks delayed loans until it started. What does this do to the estimate in (a), and which assumption fails?
+
+\newpage
+
+## Question 8. Staggered adoption (14 points)
+
+Three groups of equal size, three periods, no noise. Group E is treated from period 2, group L from period 3, and group N never. Untreated outcomes rise by $1$ a period in every group. Observed outcomes, treated ones in bold:
+
+\begin{center}
+\small
+\begin{tabular}{lcccl}
+\toprule
+Group & $t = 1$ & $t = 2$ & $t = 3$ & True effects \\
+\midrule
+E & $10$ & $\mathbf{13}$ & $\mathbf{18}$ & $2,\ 6$ \\
+L & $20$ & $21$ & $\mathbf{23}$ & $1$ \\
+N & $30$ & $31$ & $32$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Two-way fixed effects is a weighted average of four $2 \times 2$ comparisons:
+
+\begin{center}
+\small
+\begin{tabular}{lllc}
+\toprule
+$2 \times 2$ & Periods used & Before against after & Weight \\
+\midrule
+E vs N & 1--3 & 1 against 2--3 & $2/6$ \\
+L vs N & 1--3 & 1--2 against 3 & $2/6$ \\
+E vs L & 1--2 & 1 against 2 & $1/6$ \\
+L vs E & 2--3 & 2 against 3 & $1/6$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(a) (5 points) Compute the four $2 \times 2$'s and $\hat\delta^{TWFE}$. Compare it with the average of the three true effects.
+
+(b) (3 points) One comparison has the wrong sign. Which one, what is wrong with its control group, and where does its value come from?
+
+(c) (4 points) Compute the three group-time effects of Callaway and Sant'Anna: for each, the group's change from its last untreated period to period $t$, minus the average change of the groups still untreated in period $t$. Then report the event study for $\ell = 0$ and $\ell = 1$ periods since treatment, and explain why it rises so steeply.
+
+(d) (2 points) An event study has pre-period coefficients that move by at most $0.4$ from one period to the next, and an estimate of $0.6$ in the first treated period. Compute the breakdown value under the relative-magnitudes restriction, and say in one sentence what it means.

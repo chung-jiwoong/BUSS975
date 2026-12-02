@@ -12,7 +12,7 @@
 *   ssc install honestdid
 *   ssc install coefplot
 * Needs (Part 2): reghdfe, eventstudyinteract, avar, twowayfeweights,
-*   did_multiplegt_old, did_multiplegt_dyn, did_imputation. All: ssc install <name>
+*   did_multiplegt_old, did_multiplegt_dyn, gtools, did_imputation. All: ssc install <name>
 * To save the graphs, type   global figs "a folder"   before running this file.
 *==============================================================================
 clear all
@@ -166,6 +166,8 @@ estat simple                                        // 3.67
 estat group                                         // E: 5   L: 1
 estat event                                         // 0 0 | 1.5 2.5 6 8
 csdid_stats, type(dynamic) balance(1)               // balanced: 1.5 2.5
+csdid y, ivar(id) time(t) gvar(first) nevertreated  // never-treated controls only
+estat event                                         // must equal Sun and Abraham below
 
 *---------------------------------------------------------------- Sun and Abraham (Section 5)
 forvalues k = 3(-1)2 {

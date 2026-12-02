@@ -1,0 +1,54 @@
+---
+title: "Problem Set: Difference-in-Differences with Composition, Triple Differences and Covariates --- Hints"
+subtitle: "BUSS975: Causal Inference in Financial Research"
+format:
+  pdf:
+    papersize: letter
+    geometry:
+      - margin=1in
+    fontsize: 11pt
+    number-sections: false
+    toc: false
+    colorlinks: false
+    pdf-engine: pdflatex
+    pdf-engine-opts:
+      - "-interaction=nonstopmode"
+    include-in-header:
+      text: |
+        \newcommand{\indep}{\perp\!\!\!\perp}
+        \usepackage{booktabs}
+---
+
+## Problem 1
+
+- **(a)** A group's mean is the share of young times $100$ plus the share of old times $60$.
+- **(b)** The owners' mean falls because the share of young falls. Multiply the change in that share by the spending gap. In a panel the same households are followed.
+- **(c)** Four shares and three subtractions. See the slide "Diagnosing compositional change", and the two conditions on the slide "Which covariates?".
+- **(d)** Compute the year-2 owners' mean with the year-1 shares. See "Repairing it: reweight each period (Hong 2013)".
+- **(e)** See the slide "Two people who leave".
+
+## Problem 2
+
+- **(a)** Two difference-in-differences and one more subtraction.
+- **(b)** The guarantee does not apply to large firms. Whatever their difference-in-differences shows is something other than the effect. See "The assumption: parallel bias".
+- **(c)** Set the dummies to zero to read $\hat\alpha$. $\hat\beta_1$ is the change over time for the group with $G = 0$ and $D = 0$. $\hat\beta_5$ is a difference-in-differences among firms with $G = 0$.
+- **(d)** Write the large firms' difference-in-differences as bias plus spillover, and solve for the bias.
+- **(e)** The last bullet of "Triple differences by regression".
+
+## Problem 3
+
+- **(a)** Weight each age by its share of the group: $0.6$ and $0.4$ among the treated, $0.2$ and $0.8$ among the controls.
+- **(b)** The slide "The raw DiD: 9.8" does this for the deck's numbers.
+- **(c)** $X_i$ does not change over time. Ask what happens to $\theta X_i$ when you take the change in $Y$. See "Failure 1: what TWFE $+\,\theta X_i$ estimates".
+- **(d)** Follow the table on "Fix 1: let the return move ($X_i \cdot \text{Post}_t$)". Start with the control, old subgroup.
+- **(e)** There are $80$ young firms and $120$ old firms in total. Follow the table on "Failure 2: why $3.5$, variance weights". The two products add up to $25/120$.
+- **(f)** For the treated, $X_i - \bar X_1$ is $0.4$ (young) or $-0.6$ (old). The last two rows give two equations in $\delta$ and $\gamma$. See "Fix 2: reading the coefficients".
+
+## Problem 4
+
+- **(a)** The weights are the odds of treatment at each age. See "IPW in the example: reweight the controls to the treated's mix". The weights add up to $100$.
+- **(b)** The treated are $60$ percent young.
+- **(c)** The first term is the treated's average change minus $2$. For the second, compute the residual of each kind of control, then take the weighted mean. See "Wrong outcome model, right score: the weights correct it".
+- **(d)** With equal weights the controls keep their own mix, and $2$ is their own average change. See "Right outcome model, wrong score; and both wrong".
+- **(e)** You have computed every number already, in Problems 3 and 4.
+- **(f)** The weight is $\hat p/(1 - \hat p)$. See "IPW: assumptions and the outlier that matters".
