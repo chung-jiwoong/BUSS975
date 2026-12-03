@@ -5,6 +5,7 @@
 !/notes/exam/BUSS975_final_2026_practice.pdf
 /notes/prepare/
 /archive2025
+/remix/
 # Quarto / LaTeX build artifacts
 *.aux
 *.log
