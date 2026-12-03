@@ -392,7 +392,37 @@ $$
 
 - All weights are positive. Each is the product of the two **group sizes** and the **variance of $D$** in that $2 \times 2$.
 - A $2 \times 2$ gets more weight when its groups are large and when the switching group is treated for about half of the window.
-- The next slide counts the weights on the example.
+- Next: the formulas for $s$, then the weights on the example.
+
+## The weights, as formulas
+
+$n_g$: group $g$'s share of the units. $\bar D_g$: the share of periods in which $g$ is treated. $k$ is treated before $l$, so $\bar D_k > \bar D_l$.
+\small
+$$
+s_{kU} = \frac{n_k n_U\, \bar D_k (1 - \bar D_k)}{\widehat{\text{Var}}(\tilde D)}, \quad
+s_{kl} = \frac{n_k n_l\, (\bar D_k - \bar D_l)(1 - \bar D_k)}{\widehat{\text{Var}}(\tilde D)}, \quad
+s_{lk} = \frac{n_k n_l\, \bar D_l (\bar D_k - \bar D_l)}{\widehat{\text{Var}}(\tilde D)} .
+$$
+\normalsize
+
+- $\widehat{\text{Var}}(\tilde D)$: the variance of $D$ net of unit and period means. It equals the sum of the numerators, so the weights sum to one.
+- Numerator: the two group shares, times the share of periods the first-named group is **treated**, times the share it is **untreated**, inside the $2 \times 2$'s window.
+
+\vspace{-0.3em}
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+$2 \times 2$ & Treated for & Untreated for \\
+\midrule
+$k$ vs $U$ & $\bar D_k$ & $1 - \bar D_k$ \\
+$k$ vs $l$ & $\bar D_k - \bar D_l$ \; ($mid$) & $1 - \bar D_k$ \; ($pre(k)$) \\
+$l$ vs $k$ & $\bar D_l$ \; ($post(l)$) & $\bar D_k - \bar D_l$ \; ($mid$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{-0.3em}
+
+- E vs L: $(\tfrac45 - \tfrac25)(1 - \tfrac45) = \tfrac25 \times \tfrac15$. Two treated periods times one untreated period.
 
 ## The weights on the example: count periods
 
@@ -412,7 +442,7 @@ E vs L & 1--3 & $2$ & $1$ & $2$ & $2/16 = 0.125$ \\
 \end{center}
 
 - The forbidden comparison has a quarter of the weight.
-- Formulas and derivation: backup.
+- Derivation of the formulas: backup.
 
 ## Treatment variance favours the middle
 
@@ -877,7 +907,7 @@ toy_map(toy_did(1, 2:3, 3, 1), "Callaway and Sant'Anna: controls L and N")
 <!-- - Which observations? Mostly long-treated units in heavily treated periods: the already-treated controls of Section 1. --> 
 - If all effects are equal, the weights sum to one and TWFE returns that effect. Negative weights matter when effects differ.
 <!-- - If you must report TWFE, report the share of negative weights (Stata: `twowayfeweights`). --> 
-- Bacon's weights are all positive because they are on $2 \times 2$ comparisons. dCDH's are on the effects of individual treated observations. The slide after next shows both.
+- Bacon's weights are all positive because they are on $2 \times 2$ comparisons. dCDH's are on the effects of individual treated observations. 
 
 ## Negative weights on the example
 
@@ -926,9 +956,33 @@ E vs L & $2/16$ & average of E's first two effects: $(2 + 4)/2 = 3$ \\
 \end{center}
 \normalsize
 
-- E in period 4 is a treated observation in E vs N ($+\tfrac{4}{16} \times \tfrac14$) and a control in L vs E ($-\tfrac{4}{16} \times \tfrac12$). The sum is $-\tfrac{1}{16}$.
+- E in period 4 is one of E's four treated periods in E vs N ($+\tfrac{4}{16} \times \tfrac14$) and one of the control's two after-periods in L vs E ($-\tfrac{4}{16} \times \tfrac12$). The sum is $-\tfrac{1}{16}$.
 - A negative weight means the observation is used as a control more than as a treated observation.
-- Both sets of weights depend only on who is treated when. 
+
+## From Bacon's weights to dCDH's weights
+
+Rows: the four $2 \times 2$'s. Columns: the six treated observations. Every entry is in **sixteenths**.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lccccccc}
+\toprule
+Observation & E, $t=2$ & E, $t=3$ & E, $t=4$ & E, $t=5$ & L, $t=4$ & L, $t=5$ & Row sum \\
+True effect & $2$ & $4$ & $6$ & $8$ & $1$ & $1$ & (Bacon) \\
+\midrule
+E vs N & $+1$ & $+1$ & $+1$ & $+1$ & & & $4$ \\
+L vs N & & & & & $+3$ & $+3$ & $6$ \\
+E vs L & $+1$ & $+1$ & & & & & $2$ \\
+L vs E & $+2$ & $+2$ & $\mathbf{-2}$ & $\mathbf{-2}$ & $+2$ & $+2$ & $4$ \\
+\midrule
+Column sum (dCDH) & $4$ & $4$ & $\mathbf{-1}$ & $\mathbf{-1}$ & $5$ & $5$ & $16$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+- An entry is the $2 \times 2$'s Bacon weight times the observation's share of the average it enters. E vs N averages E's four effects, so each gets $\tfrac{4}{16} \times \tfrac14 = \tfrac{1}{16}$.
+- L vs E: L's two effects enter with $+\tfrac12$. E is the control, so its after-periods (4 and 5) enter with $-\tfrac12$ and its before-periods (2 and 3) with $+\tfrac12$. Each times $\tfrac{4}{16}$.
+- A row adds up to the Bacon weight. A column adds up to the dCDH weight.
 
 ## Treatments that switch off: $\text{DID}_M$
 
@@ -979,6 +1033,7 @@ toy_map(rbind(toy_box(1, 5, "T", "+"), toy_box(1, 6, "T", "-"), toy_box(2, 5, "C
 - Add a sixth period to the example. E leaves treatment in period 6 and returns to its untreated outcome, $16$: no carryover. L stays treated and N stays untreated.
 - E's control is L, which is treated in **both** periods: $(23 - 16) - (26 - 27) = 8$. The signs flip, because a fall in E's outcome relative to L is a positive effect.
 - $8$ is E's effect in period 5. It is the effect E gave up in period 6 only if E's treated outcome would have risen by $1$, as L's did. If E's effect had kept growing by $2$, the answer is $10$.
+- $\text{DID}_M$ averages the three switches: $(2 + 1 + 8)/3 = 3.67$.
 
 ## After the switch: $\text{DID}_\ell$
 
@@ -1020,6 +1075,7 @@ toy_map(rbind(un_box, toy_box(2, 5, "T", "+")), "Imputation: L in period 5")
 - Group levels, $Y^0 - \hat\lambda_t$. E: $11$. L: $21$. N: $31$.
 - **E.** Predicted $Y^0 = 11 + \hat\lambda_t$: $12, 13, 14, 15$. Observed: $14, 17, 20, 23$. Effects: $2, 4, 6, 8$.
 - **L.** Predicted $Y^0 = 21 + \hat\lambda_t$: $24, 25$. Observed: $25, 26$. Effects: $1, 1$.
+- Every treated unit needs at least one untreated period (for its $\hat\alpha_i$), and every period needs at least one untreated unit (for its $\hat\lambda_t$).
 <!-- - The same six numbers as Callaway and Sant'Anna. Average: $`r f2(mean(toy_bjs$tau))`$. --> 
 
 \label{map-bjs}
@@ -1062,10 +1118,67 @@ toy_map(rbind(un_box, toy_box(2, 4, "T", "+")), "Imputation: L in period 4", d =
 
 ## Imputation: what it assumes, what it buys
 
-- The assumption is stronger: parallel trends **in every period and for every unit**, not just from $g - 1$. The last slide shows the cost.
+- The assumption is stronger: parallel trends **in every period and for every unit**, not just from $g - 1$. E, L and N are parallel from period 1 to 2, 1 to 3, 1 to 4 and 1 to 5. The last slide shows the cost.
 - In exchange it uses every pre-period, so one unusual pre-period does less damage (the shock to L).
 - BJS show it is the most efficient estimator when errors are homoskedastic and serially uncorrelated.
-- Wooldridge (2021), 8a's Fix 2 with cohort-by-year interactions, is numerically the same in balanced panels.
+- Wooldridge (2021), 8a's Fix 2 with cohort-by-year interactions, is numerically the same in balanced panels. The next slide shows why.
+
+## Wooldridge (2021): imputation in one regression
+
+```{r wooldridge}
+# Two-way fixed effects with one dummy for each treated cohort-period, on the example and with the shock to L in period 3.
+toy_wool <- function(d) {
+  d$cp <- relevel(factor(ifelse(d$D == 1, paste0(d$g, d$t), "none")), "none")
+  b <- coef(lm(y ~ 0 + g + factor(t) + cp, d))
+  nm <- c("E2", "E3", "E4", "E5", "L4", "L5")
+  setNames(b[paste0("cp", nm)], nm)
+}
+toy_imp <- function(x) with(x, setNames(tau, paste0(g, t)))[c("E2", "E3", "E4", "E5", "L4", "L5")]
+wool_row <- function(x) paste0("$", f1(x), "$", collapse = " & ")
+```
+
+Two-way fixed effects with one dummy for **every treated cohort-period**.
+\small
+\vspace{-0.3em}
+$$
+Y_{gt} = \alpha_g + \lambda_t + \tau_{E2}\,d_{E2} + \tau_{E3}\,d_{E3} + \tau_{E4}\,d_{E4} + \tau_{E5}\,d_{E5} + \tau_{L4}\,d_{L4} + \tau_{L5}\,d_{L5} + \varepsilon_{gt}
+$$
+\vspace{-1.2em}
+\normalsize
+
+- Each treated observation has its own dummy, so it is fitted exactly and has no say in $\hat\alpha_g$ and $\hat\lambda_t$.
+- $\hat\alpha_g$ and $\hat\lambda_t$ therefore come from the nine untreated observations alone (step 1 of BJS). Each coefficient is what is left over, $\hat\tau_{gt} = Y_{gt} - \hat\alpha_g - \hat\lambda_t$ (steps 2 and 3).
+<!-- - The link to 8a's Fix 2 is the same idea: there the treated got their own slope so that they could not distort the fit of the controls' line; here every treated cohort-period gets its own dummy so that it cannot distort the fit of $\alpha$ and $\lambda$. --> 
+
+\vspace{-0.5em}
+\begin{center}\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llcccccc}
+\toprule
+ & & E, $t=2$ & E, $t=3$ & E, $t=4$ & E, $t=5$ & L, $t=4$ & L, $t=5$ \\
+\midrule
+The example & Wooldridge & `r wool_row(toy_wool(toy))` \\
+ & Imputation & `r wool_row(toy_imp(toy_bjs))` \\
+\addlinespace
+L shocked in period 3 & Wooldridge & `r wool_row(toy_wool(toy_s))` \\
+ & Imputation & `r wool_row(toy_imp(toy_bjs_s))` \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+<!--
+What is the advantage of Wooldridge's approach?
+
+On the estimates, none: in a balanced panel they are the same numbers as imputation, under the same assumption. The advantage is that it is an ordinary regression, which buys four practical things.
+
+Standard errors and tests come for free. Clustered standard errors, and tests such as "are the effects equal across cohorts?" or "is the average effect zero?", are ordinary regression output. Imputation needs its own variance formula or a bootstrap.
+Restrictions are easy to impose and to test. With one coefficient per cohort-period you can restrict them, for example to one effect per period since treatment, and gain precision if the restriction holds. An F-test tells you whether it does. This is the same regression as TWFE with the single $\delta$ relaxed, so it also shows students that the problem in Section 1 was the single coefficient, not fixed effects.
+Covariates enter the way they did in 8a. Interact them with the cohort-period dummies, centered at the cohort's mean, exactly as in Fix 2.
+It extends to nonlinear models. For a count or a binary outcome, the same set of dummies goes into a Poisson or logit regression (Wooldridge 2023). Imputation by subtraction has no such direct counterpart.
+
+The costs are that it shares imputation's stronger parallel-trends assumption, the number of dummies grows quickly with many cohorts and periods, and in unbalanced panels it is no longer numerically identical to BJS.
+--> 
+
 
 ## Every estimator on the example
 
@@ -1155,11 +1268,10 @@ BJS & all untreated observations & all pre-periods & every period, every unit & 
 ## The "all the DiDs" plot
 
 \begin{center}
-\includegraphics[height=3.5cm]{figs/remix10-13.png}
+\adjincludegraphics[trim={{.04\width} {.115\height} {.05\width} {.05\height}}, clip, height=4.8cm]{figs/remix10-13.png}
 \end{center}
-\src{Braghieri, Levy and Makarin (2022), Facebook's rollout and student mental health; Cunningham (2025), Figure 10.13.}
+\src{Braghieri, Levy and Makarin (2022): Facebook's arrival at US colleges, 2004--06, and student mental health; Cunningham (2025), Fig. 10.13.}
 
-- Treatment: Facebook's staggered arrival at US colleges, 2004--06. Outcome: an index of poor student mental health.
 - Five estimators in one figure. They use different controls, baselines, weights and assumptions, so agreement among them is weaker evidence than it looks.
 - Pick the estimator from the design, before the results. If you report several, explain why they could differ.
 
@@ -1392,7 +1504,7 @@ legend("topleft", legend = c("M = 0.2", "pre-treatment line"), col = c("lightste
 :::
 ::::
 
-- The data of "The same data, both ways": the gap rises by $0.5$ a period.
+<!-- - The data of "The same data, both ways": the gap rises by $0.5$ a period. --> 
 - $M = 0$: continue the line. It predicts $0.5, 1.0, 1.5$, the coefficients are $0.5, 1.0, 1.5$, and the effect is $0$. That is the truth there.
 - $M > 0$: the line may bend, and the bends add up: $\pm M$, then $\pm 3M$, then $\pm 6M$.
 - Pre-period coefficients that look like noise: use relative magnitudes. A trend: use smoothness.
